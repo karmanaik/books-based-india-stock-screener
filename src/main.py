@@ -12,6 +12,7 @@ import requests
 from .config import load_config
 from .data import download_benchmark, download_history
 from .indicators import analyze_symbol
+from .priority import rank_candidates
 from .report import write_outputs
 from .universe import yahoo_nse_universe
 
@@ -102,15 +103,7 @@ def main() -> int:
     if not rows:
         raise RuntimeError("No symbols produced valid indicator rows.")
 
-    rows.sort(
-        key=lambda x: (
-            x["score"],
-            x["relative_strength_ratio_63"] if x["relative_strength_ratio_63"] is not None else -999,
-            x["volume_ratio_20"],
-            x["market_cap_inr"],
-        ),
-        reverse=True,
-    )
+    rows = rank_candidates(rows, config)
 
     latest_dates = [pd.Timestamp(frame.index[-1]).date() for frame in history.values() if not frame.empty]
     market_data_date = max(latest_dates).isoformat() if latest_dates else None
@@ -153,6 +146,9 @@ def main() -> int:
         "benchmark_date": benchmark_date.isoformat(),
         "benchmark_stale_calendar_days": stale_days,
         "highlight_threshold": int(config["screen"].get("min_score_to_highlight", 5)),
+        "priority_eligible": sum(1 for row in rows if row.get("priority_eligible")),
+        "priority_count": sum(1 for row in rows if row.get("priority_status") == "Priority"),
+        "priority_threshold": float(config.get("priority", {}).get("min_priority_score", 82)),
         "failures": failures,
         "config": config,
     }
@@ -181,9 +177,9 @@ def main() -> int:
         json.dumps(metadata, indent=2, default=str), encoding="utf-8"
     )
     LOG.info(
-        "Completed: %s ranked; %s highlighted; outputs=%s",
+        "Completed: %s ranked; %s priority candidates; outputs=%s",
         len(rows),
-        sum(r["score"] >= metadata["highlight_threshold"] for r in rows),
+        sum(r["priority_status"] == "Priority" for r in rows),
         output_dir,
     )
     return 0
