@@ -282,7 +282,7 @@ tbody tr{cursor:pointer}tbody tr:hover,tbody tr.selected{background:var(--soft)}
 </div>
 
 <div class="action-grid">
-<section class="action-panel"><h2>Priority shortlist · Top 15</h2><div class="priority-list" id="priorityList"></div><p class="muted">A ranked review queue, not an automatic buy list.</p></section>
+<section class="action-panel"><h2>Priority shortlist · Top 15</h2><div class="priority-list" id="priorityList"></div><p class="muted" id="prioritySummary">Strict review shortlist; not an automatic buy list.</p></section>
 <section class="action-panel"><h2>What's changed since last publish?</h2><div class="change-list" id="changeList"></div></section>
 </div>
 <section class="action-panel" style="margin-bottom:12px"><h2>Sector strength</h2><div class="tablewrap"><table class="sector-table"><thead><tr><th style="text-align:left">Sector</th><th>Stocks</th><th>Avg score</th><th>Above EMA50</th><th>Breakouts</th><th>Strong RS</th></tr></thead><tbody id="sectorRows"></tbody></table></div></section>
@@ -297,7 +297,7 @@ tbody tr{cursor:pointer}tbody tr:hover,tbody tr.selected{background:var(--soft)}
 <div class="toolbar">
 <input id="search" type="search" placeholder="Search ticker or company"><label class="chart-check" style="color:#495865"><input id="watchlistOnly" type="checkbox"> Watchlist only</label>
 <select id="setup"><option value="">All setups</option><option>Breakout</option><option>Trend pullback</option><option>Momentum continuation</option><option>Watch</option></select>
-<select id="minscore"><option value="0">Any score</option><option value="5" selected>Score ≥ 5</option><option value="7">Score ≥ 7</option><option value="8">Score ≥ 8</option></select>
+<select id="minscore"><option value="0">Any score</option><option value="5">Score ≥ 5</option><option value="7" selected>Score ≥ 7</option><option value="8">Score ≥ 8</option></select>
 <select id="minLiquidity"><option value="0">Any liquidity</option><option value="100000000">Avg traded ≥ ₹10 Cr/day</option><option value="250000000">Avg traded ≥ ₹25 Cr/day</option><option value="500000000">Avg traded ≥ ₹50 Cr/day</option><option value="1000000000">Avg traded ≥ ₹100 Cr/day</option></select>
 <select id="extensionFilter"><option value="">Any extension</option><option value="not-stretched">Hide stocks &gt;10% above EMA20</option><option value="near-ema20">Within ±5% of EMA20</option></select>
 <select id="sectorFilter"><option value="">All sectors</option></select>
@@ -347,6 +347,7 @@ function setWatchlist(items){localStorage.setItem(watchKey,JSON.stringify(Array.
 function toggleWatch(symbol){const set=getWatchlist();if(set.has(symbol))set.delete(symbol);else set.add(symbol);setWatchlist(set);render();renderActionCentre()}
 function renderActionCentre(){
  const top=rows.filter(r=>r.priority_status==="Priority").slice(0,15),list=$("priorityList");
+ $("prioritySummary").textContent=(meta.priority_count||0)+" stocks currently pass the priority gates; showing up to 15 for review. This is not a buy list.";
  list.innerHTML=top.length?top.map(r=>'<button class="priority-item" data-open="'+esc(r.symbol)+'"><span class="priority-name">'+esc(r.symbol)+'</span><span class="priority-meta">'+fmt(r.priority_score,1)+'/100 · '+esc(r.setup)+' · book '+fmt(r.score,0)+'/10</span></button>').join(""):'<div class="muted">No priority candidates in this snapshot.</div>';
  const changes=data.changes||[];
  $("changeList").innerHTML=changes.length?changes.slice(0,16).map(x=>'<div class="change-item"><span><b>'+esc(x.symbol)+'</b><br><span class="muted">'+esc(x.detail)+'</span></span><span class="badge">'+esc(x.type)+'</span></div>').join(""):'<div class="muted">Change tracking will populate after the next successful published run with a previous snapshot available.</div>';
@@ -398,7 +399,8 @@ function renderAlerts(){
 function render(){
  const q=$('search').value.toLowerCase().trim(),setup=$('setup').value,min=Number($('minscore').value),sort=$('sort').value,watch=getWatchlist(),minLiquidity=Number($('minLiquidity').value),extension=$('extensionFilter').value,sector=$('sectorFilter').value,priorityBand=$('priorityFilter').value;
  current=rows.filter(r=>(!q||(r.symbol+' '+(r.name||'')).toLowerCase().includes(q))&&(!setup||r.setup===setup)&&Number(r.score)>=min&&(!$('watchlistOnly').checked||watch.has(r.symbol))&&Number(r.average_daily_traded_value_20_inr||0)>=minLiquidity&&(!sector||r.sector===sector)&&(!priorityBand||r.priority_status===priorityBand)&&(extension!=='not-stretched'||Number(r.distance_ema20_pct??0)<=10)&&(extension!=='near-ema20'||Math.abs(Number(r.distance_ema20_pct??999))<=5));
- current.sort((a,b)=>(Number(b[sort]??-Infinity)-Number(a[sort]??-Infinity))||String(a.symbol).localeCompare(String(b.symbol)));
+ const bandRank={"Priority":3,"Qualified watch":2,"Not shortlisted":1};
+ current.sort((a,b)=>(bandRank[b.priority_status||"Not shortlisted"]-bandRank[a.priority_status||"Not shortlisted"])||(Number(b[sort]??-Infinity)-Number(a[sort]??-Infinity))||String(a.symbol).localeCompare(String(b.symbol)));
  const pageSize=Number($('pageSize').value)||50,pageCount=Math.max(1,Math.ceil(current.length/pageSize));
  currentPage=Math.min(Math.max(1,currentPage),pageCount);
  const start=(currentPage-1)*pageSize,pageRows=current.slice(start,start+pageSize);
