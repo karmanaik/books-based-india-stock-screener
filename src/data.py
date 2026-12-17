@@ -45,7 +45,7 @@ def download_history(
                     interval=interval,
                     auto_adjust=True,
                     actions=False,
-                    repair=True,
+                    repair=False,
                     group_by="ticker",
                     threads=True,
                     progress=False,
