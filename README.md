@@ -18,7 +18,19 @@ Yahoo Finance's India/NSE equity screener is used to identify NSE-listed equitie
 
 ## Methodology
 
-The screener computes EMA 20/50/200, weekly EMA 13/26, RSI 14, MACD histogram, Pring-style KST, OBV, ATR 14, ADX/DMI, average traded value, volume expansion, 63-session relative strength versus NIFTY 50, breakout and pullback structures. Candidates receive a rule-based score out of 10 and a descriptive setup label. These are research/watchlist classifications, not investment advice or automatic buy/sell instructions.
+The screener computes EMA 20/50/200, weekly EMA 13/26, RSI 14, MACD histogram, Pring-style KST, OBV, ATR 14, ADX/DMI, average traded value, volume expansion, 63-session relative strength versus NIFTY 50, breakout and pullback structures. Candidates receive a rule-based score out of 10 and a descriptive setup label. A separate configurable priority model reduces the list to a smaller review queue without changing the original score. These are research/watchlist classifications, not investment advice or automatic buy/sell instructions.
+
+## Review-priority model
+
+The original 0–10 Murphy/Elder/Pring checklist score is retained unchanged. A separate 0–100 **Priority score** is used only to order the review queue. The initial priority gates require: book score ≥7; daily EMA50 > EMA200 and price above EMA50; positive weekly trend; average 20-session traded value ≥₹10 crore/day; 63-session relative strength versus NIFTY 50 ≥1.0; ADX ≥18 with +DI above −DI; RSI 45–75; price no more than 3% below or 10% above EMA20; and an actionable setup. Breakouts also require volume at least 1.5× the prior 20-session average. Stocks passing these gates and a Priority score ≥82 form the priority band; the dashboard displays the top 15.
+
+The Priority score rewards the original score, daily/weekly trend alignment, ADX/DMI confirmation, relative strength, liquidity and volume confirmation. It penalises excessive EMA20 extension and elevated RSI. Every stock retains its original book score and shows the priority reasons and risk flags. These thresholds are configurable in `config.yaml`.
+
+### Calibration against the latest published snapshot
+
+The snapshot used for the first calibration contained 763 ranked stocks (market data dated 17 December 2026): 179 had a raw book score ≥7; 83 passed the stricter priority gates; 16 also reached the 82/100 Priority threshold, so the dashboard presents the top 15. This is a distribution check on one snapshot, not a historical performance test or evidence of profitability. Thresholds should be validated with a proper historical walk-forward study before being treated as predictive.
+
+Yahoo's current screener response did not provide sector/industry classifications for these symbols. The sector panel therefore reports that classifications are unavailable instead of placing all stocks into a misleading "Unclassified" sector. A trusted sector mapping source is needed before sector rankings can be populated.
 
 ## Local development
 
