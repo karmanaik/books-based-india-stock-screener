@@ -4,6 +4,13 @@ on:
   push:
     branches: [main]
   schedule:
+    # 09:15, 09:45, ... 14:45 IST on weekdays
+    - cron: "15,45 9-14 * * 1-5"
+      timezone: "Asia/Kolkata"
+    # Final half-hour slot: 15:15 IST
+    - cron: "15 15 * * 1-5"
+      timezone: "Asia/Kolkata"
+    # Evening refresh after the market session
     - cron: "30 18 * * 1-5"
       timezone: "Asia/Kolkata"
   workflow_dispatch:
