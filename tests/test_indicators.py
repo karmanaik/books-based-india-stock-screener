@@ -2,7 +2,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from src.indicators import ema, kst_intermediate_daily, rsi_wilder, atr_wilder, obv_series, analyze_symbol, weekly_bars
+from src.indicators import ema, kst_intermediate_daily, rsi_wilder, atr_wilder, adx_dmi, obv_series, analyze_symbol, weekly_bars
 
 
 class IndicatorTests(unittest.TestCase):
@@ -33,6 +33,15 @@ class IndicatorTests(unittest.TestCase):
         result = atr_wilder(self.frame, 14).dropna()
         self.assertTrue((result > 0).all())
 
+
+    def test_adx_and_directional_indicators_are_bounded(self):
+        adx, plus_di, minus_di = adx_dmi(self.frame, 14)
+        valid = adx.dropna()
+        self.assertGreater(len(valid), 0)
+        self.assertTrue(((valid >= 0) & (valid <= 100)).all())
+        self.assertTrue(((plus_di.dropna() >= 0) & (plus_di.dropna() <= 100)).all())
+        self.assertTrue(((minus_di.dropna() >= 0) & (minus_di.dropna() <= 100)).all())
+
     def test_kst_and_obv_lengths(self):
         kst, signal = kst_intermediate_daily(self.frame["Close"])
         obv = obv_series(self.frame["Close"], self.frame["Volume"])
@@ -56,6 +65,8 @@ class IndicatorTests(unittest.TestCase):
         self.assertGreaterEqual(result["score"], 0)
         self.assertLessEqual(result["score"], 10)
         self.assertEqual(result["score_max"], 10)
+        self.assertIn("adx14", result)
+        self.assertIn("average_daily_traded_value_20_inr", result)
         self.assertIn(result["setup"], ["Breakout", "Trend pullback", "Momentum continuation", "Watch"])
 
 
