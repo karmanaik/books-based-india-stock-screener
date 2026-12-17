@@ -31,3 +31,4 @@ risk:
 output:
   directory: "outputs"
   keep_daily_archive: false
+  site_url: "https://karmanaik.github.io/books-based-india-stock-screener"
