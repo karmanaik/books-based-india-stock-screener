@@ -3,7 +3,10 @@ from __future__ import annotations
 import csv
 import html
 import json
+import math
+import shutil
 from pathlib import Path
+from urllib.parse import quote
 from typing import Any
 
 
@@ -12,6 +15,8 @@ def write_outputs(
     audit_rows: list[dict[str, Any]],
     metadata: dict[str, Any],
     config: dict[str, Any],
+    chart_histories: dict[str, Any] | None = None,
+    previous_snapshot: dict[str, Any] | None = None,
 ) -> Path:
     out_dir = Path(config["output"].get("directory", "outputs"))
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -32,6 +37,10 @@ def write_outputs(
     write_csv(out_dir / "latest_candidates.csv", highlighted)
     write_csv(out_dir / "universe_audit.csv", audit_rows)
 
+    chart_count = _write_chart_data(out_dir, chart_histories or {})
+    changes = _build_changes(rows, previous_snapshot)
+    sectors = _build_sector_summary(rows)
+
     payload = {
         "metadata": metadata,
         "screen_definition": {
@@ -41,6 +50,9 @@ def write_outputs(
         },
         "ranked": rows,
         "highlighted": highlighted,
+        "changes": changes,
+        "sectors": sectors,
+        "chart_data_count": chart_count,
     }
     (out_dir / "latest.json").write_text(
         json.dumps(payload, ensure_ascii=False, indent=2, default=str), encoding="utf-8"
@@ -61,6 +73,110 @@ def write_outputs(
                 (archive / name.replace("latest", date_tag)).write_bytes(source.read_bytes())
     return out_dir
 
+
+
+def _write_chart_data(out_dir: Path, histories: dict[str, Any]) -> int:
+    """Write compact, per-symbol OHLCV files for lazy chart loading on GitHub Pages."""
+    chart_dir = out_dir / "chart_data"
+    if chart_dir.exists():
+        shutil.rmtree(chart_dir)
+    chart_dir.mkdir(parents=True, exist_ok=True)
+
+    manifest: dict[str, str] = {}
+    for symbol, frame in histories.items():
+        if frame is None or frame.empty:
+            continue
+        bars = []
+        tail = frame.tail(520)
+        for timestamp, row in tail.iterrows():
+            values = [row.get("Open"), row.get("High"), row.get("Low"), row.get("Close"), row.get("Volume")]
+            try:
+                o, h, low, close, volume = [float(v) for v in values]
+            except (TypeError, ValueError):
+                continue
+            if not all(math.isfinite(v) for v in (o, h, low, close, volume)):
+                continue
+            bars.append([
+                timestamp.date().isoformat(),
+                round(o, 4), round(h, 4), round(low, 4), round(close, 4),
+                int(max(0, volume)),
+            ])
+        if not bars:
+            continue
+        filename = quote(symbol, safe="") + ".json"
+        (chart_dir / filename).write_text(
+            json.dumps({"symbol": symbol, "bars": bars}, separators=(",", ":")),
+            encoding="utf-8",
+        )
+        manifest[symbol] = "chart_data/" + filename
+
+    (out_dir / "chart_manifest.json").write_text(
+        json.dumps({"symbols": manifest, "bar_limit": 520}, separators=(",", ":")),
+        encoding="utf-8",
+    )
+    return len(manifest)
+
+
+def _build_changes(
+    rows: list[dict[str, Any]],
+    previous_snapshot: dict[str, Any] | None,
+) -> list[dict[str, Any]]:
+    previous_rows = (previous_snapshot or {}).get("ranked") or []
+    old_rank = {row.get("symbol"): i + 1 for i, row in enumerate(previous_rows)}
+    old_by_symbol = {row.get("symbol"): row for row in previous_rows}
+    changes: list[dict[str, Any]] = []
+    for rank, row in enumerate(rows, start=1):
+        symbol = row.get("symbol")
+        old = old_by_symbol.get(symbol)
+        if old is None:
+            changes.append({
+                "symbol": symbol, "name": row.get("name"), "rank": rank,
+                "type": "Newly tracked", "detail": "First appearance in the published comparison snapshot",
+                "score_change": None, "rank_change": None,
+            })
+            continue
+        score_change = int(row.get("score", 0)) - int(old.get("score", 0))
+        prior_rank = old_rank.get(symbol)
+        rank_change = prior_rank - rank if prior_rank is not None else None
+        setup_changed = row.get("setup") != old.get("setup")
+        if score_change == 0 and not setup_changed and (rank_change is None or abs(rank_change) < 5):
+            continue
+        if setup_changed:
+            kind = "Setup changed"
+            detail = f"{old.get('setup', 'Unknown')} → {row.get('setup', 'Unknown')}"
+        elif score_change:
+            kind = "Score improved" if score_change > 0 else "Score weakened"
+            detail = f"Score {old.get('score')} → {row.get('score')}"
+        else:
+            kind = "Rank moved"
+            detail = f"Rank {prior_rank} → {rank}"
+        changes.append({
+            "symbol": symbol, "name": row.get("name"), "rank": rank,
+            "type": kind, "detail": detail,
+            "score_change": score_change, "rank_change": rank_change,
+        })
+    order = {"Setup changed": 0, "Score improved": 1, "Newly tracked": 2, "Score weakened": 3, "Rank moved": 4}
+    changes.sort(key=lambda x: (order.get(x["type"], 9), -(x.get("score_change") or 0), x["rank"]))
+    return changes[:80]
+
+
+def _build_sector_summary(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for row in rows:
+        sector = row.get("sector") or "Unclassified"
+        groups.setdefault(sector, []).append(row)
+    result = []
+    for sector, members in groups.items():
+        result.append({
+            "sector": sector,
+            "stocks": len(members),
+            "average_score": round(sum(float(x.get("score", 0)) for x in members) / len(members), 2),
+            "above_ema50": sum(1 for x in members if float(x.get("close") or 0) > float(x.get("ema50") or 0)),
+            "breakouts": sum(1 for x in members if x.get("setup") == "Breakout"),
+            "pullbacks": sum(1 for x in members if x.get("setup") == "Trend pullback"),
+            "strong_rs": sum(1 for x in members if (x.get("relative_strength_ratio_63") or 0) > 1),
+        })
+    return sorted(result, key=lambda x: (x["average_score"], x["strong_rs"], x["stocks"]), reverse=True)
 
 def _write_simple_report(
     path: Path,
