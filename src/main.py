@@ -38,14 +38,8 @@ def main() -> int:
     benchmark_symbol = md_cfg.get("benchmark", "^NSEI")
     benchmark = download_benchmark(benchmark_symbol, md_cfg.get("history_period", "2y"))
     benchmark_date = pd.Timestamp(benchmark.index[-1]).date()
-    if run_now.weekday() < 5 and benchmark_date < run_now.date():
-        LOG.warning(
-            "No same-day NIFTY bar (%s vs run date %s); skipping this weekday "
-            "rather than republishing stale market data.",
-            benchmark_date, run_now.date(),
-        )
-        return 0
-
+    # Screen the latest completed session available from Yahoo; the staleness guard below
+    # prevents publishing data that is too old, including on manual/push runs.
     max_stale_days = int(md_cfg.get("max_stale_calendar_days", 5))
     stale_days = (run_now.date() - benchmark_date).days
     if stale_days > max_stale_days:
