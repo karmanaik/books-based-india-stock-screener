@@ -56,6 +56,7 @@ def rank_candidates(
         checks = {
             "book_score": score >= min_book_score,
             "weekly_trend": weekly_bull,
+            "daily_trend": close > ema50 and ema50 > ema200,
             "liquidity": turnover >= min_priority_liquidity,
             "relative_strength": rs >= min_rs,
             "adx_direction": adx >= min_adx and plus_di > minus_di,
@@ -103,8 +104,8 @@ def rank_candidates(
 
         failed_checks = [name for name, passed in checks.items() if not passed]
         reasons = []
-        if weekly_bull:
-            reasons.append("weekly trend positive")
+        if weekly_bull and close > ema50 and ema50 > ema200:
+            reasons.append("daily and weekly trend alignment")
         if rs >= min_rs:
             reasons.append("outperforming NIFTY over 63 sessions")
         if adx >= min_adx and plus_di > minus_di:
