@@ -1,0 +1,33 @@
+# Independent books-based screener. All market-cap amounts are INR.
+universe:
+  region: in
+  exchange: NSI
+  min_market_cap_inr: 50000000000   # ₹5,000 crore
+  page_size: 250
+  max_pages: 50
+
+market_data:
+  benchmark: "^NSEI"
+  history_period: "2y"
+  interval: "1d"
+  batch_size: 30
+  max_stale_calendar_days: 5
+  min_history_bars: 210
+  max_download_failure_pct: 20
+
+screen:
+  volume_ratio_min: 1.2
+  pullback_to_ema20_max_pct: 3.0
+  relative_strength_lookback: 63
+  breakout_lookback: 20
+  obv_lookback: 20
+  min_score_to_highlight: 5
+
+risk:
+  account_equity_inr: null
+  risk_pct_per_trade: 1.0
+  atr_stop_multiple: 2.0
+
+output:
+  directory: "outputs"
+  keep_daily_archive: false
