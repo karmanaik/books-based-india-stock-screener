@@ -164,6 +164,8 @@ def _build_sector_summary(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     groups: dict[str, list[dict[str, Any]]] = {}
     for row in rows:
         sector = row.get("sector") or "Unclassified"
+        if sector == "Unclassified":
+            continue
         groups.setdefault(sector, []).append(row)
     result = []
     for sector, members in groups.items():
@@ -275,7 +277,7 @@ tbody tr{cursor:pointer}tbody tr:hover,tbody tr.selected{background:var(--soft)}
 <div class="cards">
 <div class="card"><div class="label">UNIVERSE ELIGIBLE</div><div class="value" id="universe">—</div></div>
 <div class="card"><div class="label">HISTORY SCREENED</div><div class="value" id="screened">—</div></div>
-<div class="card"><div class="label">HIGHLIGHTED</div><div class="value" id="highlighted">—</div></div>
+<div class="card"><div class="label">PRIORITY SHORTLIST</div><div class="value" id="highlighted">—</div></div>
 <div class="card"><div class="label">DATA FAILURES</div><div class="value" id="failures">—</div></div>
 </div>
 
@@ -299,12 +301,13 @@ tbody tr{cursor:pointer}tbody tr:hover,tbody tr.selected{background:var(--soft)}
 <select id="minLiquidity"><option value="0">Any liquidity</option><option value="100000000">Avg traded ≥ ₹10 Cr/day</option><option value="250000000">Avg traded ≥ ₹25 Cr/day</option><option value="500000000">Avg traded ≥ ₹50 Cr/day</option><option value="1000000000">Avg traded ≥ ₹100 Cr/day</option></select>
 <select id="extensionFilter"><option value="">Any extension</option><option value="not-stretched">Hide stocks &gt;10% above EMA20</option><option value="near-ema20">Within ±5% of EMA20</option></select>
 <select id="sectorFilter"><option value="">All sectors</option></select>
-<select id="sort"><option value="score">Sort: Score</option><option value="relative_strength_ratio_63">Sort: Relative strength</option><option value="volume_ratio_20">Sort: Volume ratio</option><option value="market_cap_crore">Sort: Market cap</option><option value="rsi14">Sort: RSI</option></select>
+<select id="priorityFilter"><option value="">All priority bands</option><option value="Priority">Priority only</option><option value="Qualified watch">Qualified watch</option><option value="Not shortlisted">Not shortlisted</option></select>
+<select id="sort"><option value="priority_score">Sort: Priority score</option><option value="score">Sort: Book score</option><option value="relative_strength_ratio_63">Sort: Relative strength</option><option value="volume_ratio_20">Sort: Volume ratio</option><option value="market_cap_crore">Sort: Market cap</option><option value="rsi14">Sort: RSI</option></select>
 <button class="btn" id="downloadFiltered">Download filtered CSV</button><button class="btn" id="downloadAll">Download full CSV</button><button class="btn" onclick="window.print()">Print</button>
 </div>
 <section class="section"><div class="section-head"><h2>Ranked candidates</h2><span id="resultCount" class="count">—</span></div>
-<div class="tablewrap"><table><thead><tr><th>Star</th><th>Symbol</th><th>Market cap ₹Cr</th><th>Setup</th><th>Score</th><th>Close</th><th>RSI 14</th><th>ADX 14</th><th>Volume ×</th><th>Avg traded ₹Cr</th><th>RS 63d</th><th>EMA20 dist.</th><th>ATR stop</th></tr></thead><tbody id="rows"></tbody></table></div><div class="pager"><label class="muted" for="pageSize">Rows</label><select id="pageSize" aria-label="Rows per page"><option>25</option><option selected>50</option><option>100</option></select><span id="pageLabel" class="count">Page 1 of 1</span><button class="btn" id="prevPage" type="button">Previous</button><button class="btn" id="nextPage" type="button">Next</button></div></section>
-<section class="card detail" id="detail"><div class="section-head" style="padding:0 0 12px;border:0"><h2 id="detailTitle">Candidate details</h2><span class="count" id="detailDate"></span></div><div id="detailGrid" class="detailgrid"></div><div class="alert-row"><label for="alertRule"><b>Alert for this stock</b></label><select id="alertRule"><option value="">Choose alert rule</option><option value="score8">Technical score reaches 8+</option><option value="breakout">Breakout setup appears</option><option value="top15">Ranked in top 15</option><option value="adx25">ADX ≥ 25 and +DI above −DI</option><option value="below50">Price falls below EMA50</option></select><button class="btn" id="saveAlert" type="button">Save alert</button><button class="btn" id="removeAlert" type="button">Remove alert</button><span class="muted" id="alertState">Alerts are saved in this browser.</span></div></section>
+<div class="tablewrap"><table><thead><tr><th>Star</th><th>Symbol</th><th>Priority / 100</th><th>Priority band</th><th>Market cap ₹Cr</th><th>Setup</th><th>Book score / 10</th><th>Close</th><th>RSI 14</th><th>ADX 14</th><th>Volume ×</th><th>Avg traded ₹Cr</th><th>RS 63d</th><th>EMA20 dist.</th><th>ATR stop</th></tr></thead><tbody id="rows"></tbody></table></div><div class="pager"><label class="muted" for="pageSize">Rows</label><select id="pageSize" aria-label="Rows per page"><option>25</option><option selected>50</option><option>100</option></select><span id="pageLabel" class="count">Page 1 of 1</span><button class="btn" id="prevPage" type="button">Previous</button><button class="btn" id="nextPage" type="button">Next</button></div></section>
+<section class="card detail" id="detail"><div class="section-head" style="padding:0 0 12px;border:0"><h2 id="detailTitle">Candidate details</h2><span class="count" id="detailDate"></span></div><div id="detailGrid" class="detailgrid"></div><div class="alert-row"><label for="alertRule"><b>Alert for this stock</b></label><select id="alertRule"><option value="">Choose alert rule</option><option value="priority">Enters priority band (82+)</option><option value="top15">Enters top-15 shortlist</option><option value="breakout">Qualified breakout with volume</option><option value="pullback">Qualified trend pullback</option><option value="weakness">Trend deterioration warning</option></select><button class="btn" id="saveAlert" type="button">Save alert</button><button class="btn" id="removeAlert" type="button">Remove alert</button><span class="muted" id="alertState">Alerts are saved in this browser.</span></div></section>
 <section class="chart-panel" id="chartPanel" hidden>
   <div class="chart-top"><div><div class="chart-symbol" id="chartSymbol">Select a stock</div><div class="chart-status" id="chartStatus">Choose a stock from the table to load its chart.</div></div><div class="chart-status" id="chartDate"></div></div>
   <div class="chart-status" id="chartOhlc" style="margin-top:8px"></div>
@@ -336,22 +339,22 @@ const fmt=(v,d=2)=>v===null||v===undefined||!Number.isFinite(Number(v))?'—':Nu
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 $('runmeta').textContent=`Run ${meta.run_date_ist||'—'} · Market data ${meta.market_data_date||'—'} · Benchmark ${meta.benchmark||'—'}`;
 $('universe').textContent=fmt(meta.universe_eligible,0);$('screened').textContent=fmt(meta.ranked_rows,0);
-$('highlighted').textContent=fmt((data.highlighted||[]).length,0);$('failures').textContent=fmt(meta.history_failed,0);
+$('highlighted').textContent=fmt(meta.priority_count??0,0);$('failures').textContent=fmt(meta.history_failed,0);
 let current=[],currentPage=1;
 const watchKey="booksScreenerWatchlistV1";
 function getWatchlist(){try{return new Set(JSON.parse(localStorage.getItem(watchKey)||"[]"))}catch(_){return new Set()}}
 function setWatchlist(items){localStorage.setItem(watchKey,JSON.stringify(Array.from(items)))}
 function toggleWatch(symbol){const set=getWatchlist();if(set.has(symbol))set.delete(symbol);else set.add(symbol);setWatchlist(set);render();renderActionCentre()}
 function renderActionCentre(){
- const top=rows.slice(0,15),list=$("priorityList");
- list.innerHTML=top.length?top.map(r=>'<button class="priority-item" data-open="'+esc(r.symbol)+'"><span class="priority-name">'+esc(r.symbol)+'</span><span class="priority-meta">'+esc(r.setup)+' · '+fmt(r.score,0)+'/10</span></button>').join(""):'<div class="muted">No priority candidates in this snapshot.</div>';
+ const top=rows.filter(r=>r.priority_status==="Priority").slice(0,15),list=$("priorityList");
+ list.innerHTML=top.length?top.map(r=>'<button class="priority-item" data-open="'+esc(r.symbol)+'"><span class="priority-name">'+esc(r.symbol)+'</span><span class="priority-meta">'+fmt(r.priority_score,1)+'/100 · '+esc(r.setup)+' · book '+fmt(r.score,0)+'/10</span></button>').join(""):'<div class="muted">No priority candidates in this snapshot.</div>';
  const changes=data.changes||[];
  $("changeList").innerHTML=changes.length?changes.slice(0,16).map(x=>'<div class="change-item"><span><b>'+esc(x.symbol)+'</b><br><span class="muted">'+esc(x.detail)+'</span></span><span class="badge">'+esc(x.type)+'</span></div>').join(""):'<div class="muted">Change tracking will populate after the next successful published run with a previous snapshot available.</div>';
  const sectors=data.sectors||[];
  const sectorSelect=$("sectorFilter"),selectedSector=sectorSelect.value;
  sectorSelect.innerHTML='<option value="">All sectors</option>'+sectors.filter(x=>x.sector&&x.sector!=="Unclassified").map(x=>'<option value="'+esc(x.sector)+'">'+esc(x.sector)+'</option>').join("");
  sectorSelect.value=selectedSector;
- $("sectorRows").innerHTML=sectors.length?sectors.slice(0,15).map(x=>'<tr><td style="text-align:left">'+esc(x.sector)+'</td><td>'+fmt(x.stocks,0)+'</td><td>'+fmt(x.average_score,1)+'</td><td>'+fmt(x.above_ema50,0)+'</td><td>'+fmt(x.breakouts,0)+'</td><td>'+fmt(x.strong_rs,0)+'</td></tr>').join(""):'<tr><td colspan="6">Sector classifications are not available from this Yahoo screener response.</td></tr>';
+ $("sectorRows").innerHTML=sectors.length?sectors.slice(0,15).map(x=>'<tr><td style="text-align:left">'+esc(x.sector)+'</td><td>'+fmt(x.stocks,0)+'</td><td>'+fmt(x.average_score,1)+'</td><td>'+fmt(x.above_ema50,0)+'</td><td>'+fmt(x.breakouts,0)+'</td><td>'+fmt(x.strong_rs,0)+'</td></tr>').join(""):'<tr><td colspan="6">Sector data is not present in the current Yahoo Finance screener response. No sector ranks are shown rather than guessing classifications.</td></tr>';
 }
 $("priorityList").addEventListener("click",event=>{const b=event.target.closest("[data-open]");if(b){showDetail(b.dataset.open);window.StockChartPanel?.load(b.dataset.open)}});
 
@@ -361,17 +364,17 @@ let selectedSymbol=null;
 function getAlertRules(){try{return JSON.parse(localStorage.getItem(alertKey)||"{}")}catch(_){return {}}}
 function setAlertRules(value){localStorage.setItem(alertKey,JSON.stringify(value))}
 function alertLabel(rule){
- const labels={score8:"Score ≥ 8",breakout:"Breakout setup",top15:"Top 15 ranking",adx25:"ADX ≥ 25 with +DI > −DI",below50:"Price below EMA50"};
+ const labels={priority:"Priority score ≥ 82",top15:"Top-15 priority shortlist",breakout:"Qualified breakout with volume",pullback:"Qualified trend pullback",weakness:"Trend deterioration"};
  return labels[rule]||rule;
 }
 function alertTriggered(row,rule){
  if(!row)return false;
  const rank=rows.findIndex(x=>x.symbol===row.symbol)+1;
- if(rule==="score8")return Number(row.score)>=8;
- if(rule==="breakout")return row.setup==="Breakout"||!!row.breakout_20d;
- if(rule==="top15")return rank>0&&rank<=15;
- if(rule==="adx25")return Number(row.adx14)>=25&&Number(row.plus_di14)>Number(row.minus_di14);
- if(rule==="below50")return Number(row.close)<Number(row.ema50);
+ if(rule==="priority")return row.priority_status==="Priority"&&Number(row.priority_score)>=Number(meta.priority_threshold||82);
+ if(rule==="breakout")return row.priority_eligible&&row.setup==="Breakout"&&Number(row.volume_ratio_20)>=1.5;
+ if(rule==="top15")return row.priority_status==="Priority"&&row.priority_rank!=null&&Number(row.priority_rank)<=15;
+ if(rule==="pullback")return row.priority_eligible&&row.setup==="Trend pullback";
+ if(rule==="weakness")return Number(row.close)<Number(row.ema50)&&Number(row.minus_di14)>Number(row.plus_di14)&&Number(row.adx14)>=20;
  return false;
 }
 function renderAlerts(){
@@ -393,8 +396,8 @@ function renderAlerts(){
 }
 
 function render(){
- const q=$('search').value.toLowerCase().trim(),setup=$('setup').value,min=Number($('minscore').value),sort=$('sort').value,watch=getWatchlist(),minLiquidity=Number($('minLiquidity').value),extension=$('extensionFilter').value,sector=$('sectorFilter').value;
- current=rows.filter(r=>(!q||(r.symbol+' '+(r.name||'')).toLowerCase().includes(q))&&(!setup||r.setup===setup)&&Number(r.score)>=min&&(!$('watchlistOnly').checked||watch.has(r.symbol))&&Number(r.average_daily_traded_value_20_inr||0)>=minLiquidity&&(!sector||r.sector===sector)&&(extension!=='not-stretched'||Number(r.distance_ema20_pct??0)<=10)&&(extension!=='near-ema20'||Math.abs(Number(r.distance_ema20_pct??999))<=5));
+ const q=$('search').value.toLowerCase().trim(),setup=$('setup').value,min=Number($('minscore').value),sort=$('sort').value,watch=getWatchlist(),minLiquidity=Number($('minLiquidity').value),extension=$('extensionFilter').value,sector=$('sectorFilter').value,priorityBand=$('priorityFilter').value;
+ current=rows.filter(r=>(!q||(r.symbol+' '+(r.name||'')).toLowerCase().includes(q))&&(!setup||r.setup===setup)&&Number(r.score)>=min&&(!$('watchlistOnly').checked||watch.has(r.symbol))&&Number(r.average_daily_traded_value_20_inr||0)>=minLiquidity&&(!sector||r.sector===sector)&&(!priorityBand||r.priority_status===priorityBand)&&(extension!=='not-stretched'||Number(r.distance_ema20_pct??0)<=10)&&(extension!=='near-ema20'||Math.abs(Number(r.distance_ema20_pct??999))<=5));
  current.sort((a,b)=>(Number(b[sort]??-Infinity)-Number(a[sort]??-Infinity))||String(a.symbol).localeCompare(String(b.symbol)));
  const pageSize=Number($('pageSize').value)||50,pageCount=Math.max(1,Math.ceil(current.length/pageSize));
  currentPage=Math.min(Math.max(1,currentPage),pageCount);
@@ -402,7 +405,7 @@ function render(){
  $('resultCount').textContent=`${current.length} matches · ${rows.length} symbols total`;
  $('pageLabel').textContent=`Page ${currentPage} of ${pageCount}`;
  $('prevPage').disabled=currentPage<=1;$('nextPage').disabled=currentPage>=pageCount;
- $('rows').innerHTML=pageRows.length?pageRows.map(r=>'<tr data-symbol="'+esc(r.symbol)+'"><td><button class="watch-btn" data-watch="'+esc(r.symbol)+'" title="Toggle watchlist">'+(watch.has(r.symbol)?'★':'☆')+'</button></td><td><span class="symbol">'+esc(r.symbol)+'</span><div class="muted">'+esc(r.name||'')+'</div></td><td>'+fmt(r.market_cap_crore,0)+'</td><td><span class="badge '+(r.setup==='Breakout'||r.setup==='Trend pullback'?'green':r.setup==='Momentum continuation'?'amber':'')+'">'+esc(r.setup)+'</span></td><td><b>'+fmt(r.score,0)+'/'+fmt(r.score_max,0)+'</b></td><td>'+fmt(r.close)+'</td><td>'+fmt(r.rsi14,1)+'</td><td>'+fmt(r.adx14,1)+'</td><td>'+fmt(r.volume_ratio_20,2)+'×</td><td>'+fmt((r.average_daily_traded_value_20_inr||0)/10000000,1)+'</td><td>'+fmt(r.relative_strength_ratio_63,3)+'×</td><td>'+fmt(r.distance_ema20_pct,1)+'%</td><td>'+fmt(r.atr_stop_estimate)+'</td></tr>').join(''):'<tr><td colspan="13"><div class="empty">No rows match these filters.</div></td></tr>';
+ $('rows').innerHTML=pageRows.length?pageRows.map(r=>'<tr data-symbol="'+esc(r.symbol)+'"><td><button class="watch-btn" data-watch="'+esc(r.symbol)+'" title="Toggle watchlist">'+(watch.has(r.symbol)?'★':'☆')+'</button></td><td><span class="symbol">'+esc(r.symbol)+'</span><div class="muted">'+esc(r.name||'')+'</div></td><td><b>'+fmt(r.priority_score,1)+'</b></td><td><span class="badge '+(r.priority_status==='Priority'?'green':r.priority_status==='Qualified watch'?'amber':'')+'">'+esc(r.priority_status||'Not shortlisted')+'</span></td><td>'+fmt(r.market_cap_crore,0)+'</td><td><span class="badge '+(r.setup==='Breakout'||r.setup==='Trend pullback'?'green':r.setup==='Momentum continuation'?'amber':'')+'">'+esc(r.setup)+'</span></td><td><b>'+fmt(r.score,0)+'/'+fmt(r.score_max,0)+'</b></td><td>'+fmt(r.close)+'</td><td>'+fmt(r.rsi14,1)+'</td><td>'+fmt(r.adx14,1)+'</td><td>'+fmt(r.volume_ratio_20,2)+'×</td><td>'+fmt((r.average_daily_traded_value_20_inr||0)/10000000,1)+'</td><td>'+fmt(r.relative_strength_ratio_63,3)+'×</td><td>'+fmt(r.distance_ema20_pct,1)+'%</td><td>'+fmt(r.atr_stop_estimate)+'</td></tr>').join(''):'<tr><td colspan="15"><div class="empty">No rows match these filters.</div></td></tr>';
 }
 $('rows').addEventListener('click',event=>{const star=event.target.closest('[data-watch]');if(star){event.stopPropagation();toggleWatch(star.dataset.watch);return}const tr=event.target.closest('tr[data-symbol]');if(tr){showDetail(tr.dataset.symbol);window.StockChartPanel?.load(tr.dataset.symbol)}});
 function showDetail(symbol){
@@ -410,7 +413,7 @@ function showDetail(symbol){
  selectedSymbol=symbol;$('alertRule').value=getAlertRules()[symbol]||'';$('alertState').textContent=getAlertRules()[symbol]?'Alert saved in this browser.':'No alert saved for this stock.';
  $('detail').classList.add('show');$('detailTitle').textContent=`${r.symbol} · ${r.name||''}`;$('detailDate').textContent=`As of ${r.date||'—'}`;
  const b=r.score_breakdown||{},items=[
- ['Market cap',`₹${fmt(r.market_cap_crore,0)} Cr`],['Trend score',`${fmt(b.trend,0)} / 3`],['Momentum score',`${fmt(b.momentum,0)} / 2`],['Participation score',`${fmt(b.participation,0)} / 2`],
+ ['Priority status',`${r.priority_status||'Not shortlisted'} · ${fmt(r.priority_score,1)}/100`],['Original book score',`${fmt(r.score,0)}/10`],['Why it qualified',Array.isArray(r.priority_reasons)&&r.priority_reasons.length?r.priority_reasons.join('; '):'One or more priority gates not met'],['Risk flags',Array.isArray(r.priority_risk_flags)&&r.priority_risk_flags.length?r.priority_risk_flags.join('; '):'No current rule-based flags'],['Market cap',`₹${fmt(r.market_cap_crore,0)} Cr`],['Trend score',`${fmt(b.trend,0)} / 3`],['Momentum score',`${fmt(b.momentum,0)} / 2`],['Participation score',`${fmt(b.participation,0)} / 2`],
  ['Relative strength',r.relative_strength_ratio_63===null?'Unavailable':`${fmt(r.relative_strength_ratio_63,3)}× vs NIFTY`],['Price structure',`${fmt(b.price_structure,0)} / 2`],
  ['Weekly trend',r.weekly_bull?'Positive':'Not positive'],['OBV',r.obv_rising_20?'Rising':'Not rising'],
  ['Breakout',r.breakout_20d?'Above prior 20-day high':'No'],['EMA20 pullback',r.pullback_ema20?'Yes':'No'],
@@ -428,7 +431,7 @@ function download(list,name){
 }
 let searchTimer;
 $('search').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{currentPage=1;render()},120)});
-['setup','minscore','sort','minLiquidity','extensionFilter','sectorFilter'].forEach(id=>$(id).addEventListener('change',()=>{currentPage=1;render()}));
+['setup','minscore','sort','minLiquidity','extensionFilter','sectorFilter','priorityFilter'].forEach(id=>$(id).addEventListener('change',()=>{currentPage=1;render()}));
 $('pageSize').addEventListener('change',()=>{currentPage=1;render()});
 $('watchlistOnly').addEventListener('change',()=>{currentPage=1;render()});
 $('prevPage').addEventListener('click',()=>{currentPage=Math.max(1,currentPage-1);render()});
