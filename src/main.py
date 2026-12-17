@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
 import pandas as pd
+import requests
 
 from .config import load_config
 from .data import download_benchmark, download_history
@@ -90,6 +91,8 @@ def main() -> int:
             )
             result["benchmark"] = benchmark_symbol
             result["currency"] = "INR"
+            result["sector"] = item.get("sector") or "Unclassified"
+            result["industry"] = item.get("industry") or "Unclassified"
             rows.append(result)
         except ValueError as exc:
             insufficient += 1
@@ -154,7 +157,26 @@ def main() -> int:
         "config": config,
     }
 
-    output_dir = write_outputs(rows, audit, metadata, config)
+    previous_snapshot = None
+    pages_url = config.get("output", {}).get("site_url")
+    if pages_url:
+        try:
+            response = requests.get(
+                f"{pages_url.rstrip('/')}/latest.json",
+                headers={"Cache-Control": "no-cache"},
+                timeout=12,
+            )
+            if response.ok:
+                previous_snapshot = response.json()
+                LOG.info("Loaded previous published snapshot for change detection")
+        except Exception as exc:
+            LOG.warning("Previous published snapshot unavailable: %s", exc)
+
+    output_dir = write_outputs(
+        rows, audit, metadata, config,
+        chart_histories=history,
+        previous_snapshot=previous_snapshot,
+    )
     (output_dir / "latest_run_metadata.json").write_text(
         json.dumps(metadata, indent=2, default=str), encoding="utf-8"
     )
