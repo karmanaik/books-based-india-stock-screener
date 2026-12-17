@@ -23,6 +23,19 @@ screen:
   obv_lookback: 20
   min_score_to_highlight: 5
 
+# Review-priority gates. These do NOT change the book-based score out of 10.
+priority:
+  min_book_score: 7
+  min_average_daily_traded_value_inr: 100000000  # ₹10 crore/day 20-day average
+  min_relative_strength_ratio_63: 1.0            # outperform NIFTY 50
+  min_adx: 18
+  min_rsi: 45
+  max_rsi: 75
+  min_ema20_distance_pct: -3
+  max_ema20_distance_pct: 10
+  breakout_min_volume_ratio: 1.5
+  min_priority_score: 82
+
 risk:
   account_equity_inr: null
   risk_pct_per_trade: 1.0
