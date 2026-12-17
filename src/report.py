@@ -187,10 +187,10 @@ function showDetail(symbol){
  $('detailGrid').innerHTML=items.map(([k,v])=>`<div class="detailitem"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
  $('detail').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
-function csvValue(v){if(v===null||v===undefined)return '';let x=typeof v==='object'?JSON.stringify(v):String(v);if(/^[\\s]*[=+\\-@]/.test(x))x="'"+x;return '"'+x.replaceAll('"','""')+'"'}
+function csvValue(v){if(v===null||v===undefined)return '';let x=typeof v==='object'?JSON.stringify(v):String(v);if(/^[\s]*[=+\-@]/.test(x))x="'"+x;return '"'+x.replaceAll('"','""')+'"'}
 function download(list,name){
  if(!list.length){alert('No rows to export.');return}
- const keys=Object.keys(list[0]),csv=[keys.map(csvValue).join(','),...list.map(r=>keys.map(k=>csvValue(r[k])).join(','))].join('\\n');
+ const keys=Object.keys(list[0]),csv=[keys.map(csvValue).join(','),...list.map(r=>keys.map(k=>csvValue(r[k])).join(','))].join('\n');
  const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
 }
 let searchTimer;
