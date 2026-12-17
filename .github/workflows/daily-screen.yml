@@ -1,0 +1,66 @@
+name: Books-based India stock screener and GitHub Pages deployment
+
+on:
+  schedule:
+    - cron: "30 18 * * 1-5"
+      timezone: "Asia/Kolkata"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: books-based-india-stock-screener
+  cancel-in-progress: false
+
+jobs:
+  screen-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Run daily stock screen
+        run: python -m src.main --config config.yaml
+
+      - name: Build Pages site
+        run: |
+          mkdir -p site
+          cp outputs/latest_dashboard.html site/index.html
+          cp outputs/latest.json outputs/latest_ranked.csv outputs/latest_candidates.csv outputs/universe_audit.csv outputs/latest_run_metadata.json site/
+          cat > site/README.txt <<'EOF'
+          Books-based India Stock Screener
+          Python processing runs in GitHub Actions. This site contains the latest
+          completed snapshot, with CSV and JSON downloads alongside index.html.
+          Yahoo Finance screener coverage is not an exchange-certified complete NSE list.
+          Scores are rule-based research classifications, not buy/sell recommendations.
+          EOF
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
