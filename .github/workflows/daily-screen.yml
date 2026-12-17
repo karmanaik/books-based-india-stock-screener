@@ -49,6 +49,9 @@ jobs:
       - name: Install chart library
         run: npm install --no-save --ignore-scripts --no-audit --no-fund lightweight-charts@5.4.0
 
+      - name: Validate chart JavaScript
+        run: node --check web/chart-app.js
+
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
@@ -59,6 +62,19 @@ jobs:
 
       - name: Run daily stock screen
         run: python -m src.main --config config.yaml
+
+      - name: Validate generated dashboard JavaScript
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          source = Path("outputs/latest_dashboard.html").read_text(encoding="utf-8")
+          scripts = re.findall(r'<script(?![^>]*\\bsrc=)(?![^>]*\\btype=)[^>]*>(.*?)</script>', source, flags=re.I | re.S)
+          if not scripts:
+              raise SystemExit("No inline dashboard JavaScript found")
+          Path("/tmp/dashboard-inline.js").write_text(scripts[-1], encoding="utf-8")
+          PY
+          node --check /tmp/dashboard-inline.js
 
       - name: Build Pages site
         run: |
