@@ -18,7 +18,7 @@ Yahoo Finance's India/NSE equity screener is used to identify NSE-listed equitie
 
 ## Methodology
 
-The screener computes EMA 20/50/200, weekly EMA 13/26, RSI 14, MACD histogram, Pring-style KST, OBV, ATR 14, volume expansion, 63-session relative strength versus NIFTY 50, breakout and pullback structures. Candidates receive a rule-based score out of 10 and a descriptive setup label. These are research/watchlist classifications, not investment advice or automatic buy/sell instructions.
+The screener computes EMA 20/50/200, weekly EMA 13/26, RSI 14, MACD histogram, Pring-style KST, OBV, ATR 14, ADX/DMI, average traded value, volume expansion, 63-session relative strength versus NIFTY 50, breakout and pullback structures. Candidates receive a rule-based score out of 10 and a descriptive setup label. These are research/watchlist classifications, not investment advice or automatic buy/sell instructions.
 
 ## Local development
 
@@ -45,7 +45,10 @@ The workflow deploys with the official `actions/upload-pages-artifact` and `acti
 
 - Yahoo Finance data access and completeness are not guaranteed. The workflow fails rather than silently publishing an incomplete universe when its pagination or data-quality safeguards are tripped.
 - Each run screens the latest completed market session Yahoo Finance makes available. The dashboard displays the market-data date separately from the run date, and the workflow rejects data older than the configured staleness threshold.
-- The dashboard is static and local-browser interactive; search, filtering, sorting, pagination, and downloads do not require a backend server.
+- The dashboard is static and local-browser interactive; search, filtering, sorting, pagination, watchlist and downloads do not require a backend server. The first screen prioritises a top-15 review queue, change detection versus the last published snapshot, and sector-strength summaries when Yahoo supplies sector classifications.
+- Stock charts use TradingView Lightweight Charts 5.4.0 (Apache 2.0), bundled into the Pages build. Per-symbol daily OHLCV histories are published as separate JSON files and fetched only when a stock is opened, rather than downloaded for the full universe on initial page load. Charts include 1D/1W/1M candles, 3M/6M/1Y/2Y/ALL history ranges, volume, EMA 20/50/200, Bollinger Bands, rolling VWAP 20, and a selectable RSI, MACD, ADX/DMI, Stochastic, ATR, OBV, MFI or KST panel.
+- Weekly and monthly chart candles are aggregated from Yahoo daily bars. These are not native intraday candles; the data feed is not real-time and indicator values depend on the selected aggregated timeframe.
+- TradingView Lightweight Charts is not the proprietary Advanced Charts/Trading Platform library. It supplies the fast interactive chart rendering; this project computes and supplies its own indicators and data. The chart includes the required TradingView attribution.
 - The current indicator calculations use daily OHLCV bars (plus weekly trend checks). The 30-minute schedule refreshes the latest daily snapshot during market hours; it does not convert indicators into 30-minute intraday indicators. Intraday candles would be a separate methodology and data-history change.
 - Outputs on GitHub Pages are public. Do not commit credentials, API keys, personal data, or private account details.
 
