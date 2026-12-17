@@ -90,7 +90,7 @@ def download_history(
 
 def download_benchmark(symbol: str, period: str = "2y") -> pd.DataFrame:
     df = yf.Ticker(symbol).history(
-        period=period, interval="1d", auto_adjust=True, actions=False, repair=True
+        period=period, interval="1d", auto_adjust=True, actions=False, repair=False
     )
     if df.empty or "Close" not in df:
         raise RuntimeError(f"Benchmark history unavailable for {symbol}")
