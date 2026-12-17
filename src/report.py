@@ -287,6 +287,9 @@ tbody tr{cursor:pointer}tbody tr:hover,tbody tr.selected{background:var(--soft)}
 <input id="search" type="search" placeholder="Search ticker or company"><label class="chart-check" style="color:#495865"><input id="watchlistOnly" type="checkbox"> Watchlist only</label>
 <select id="setup"><option value="">All setups</option><option>Breakout</option><option>Trend pullback</option><option>Momentum continuation</option><option>Watch</option></select>
 <select id="minscore"><option value="0">Any score</option><option value="5" selected>Score ≥ 5</option><option value="7">Score ≥ 7</option><option value="8">Score ≥ 8</option></select>
+<select id="minLiquidity"><option value="0">Any liquidity</option><option value="100000000">Avg traded ≥ ₹10 Cr/day</option><option value="250000000">Avg traded ≥ ₹25 Cr/day</option><option value="500000000">Avg traded ≥ ₹50 Cr/day</option><option value="1000000000">Avg traded ≥ ₹100 Cr/day</option></select>
+<select id="extensionFilter"><option value="">Any extension</option><option value="not-stretched">Hide stocks &gt;10% above EMA20</option><option value="near-ema20">Within ±5% of EMA20</option></select>
+<select id="sectorFilter"><option value="">All sectors</option></select>
 <select id="sort"><option value="score">Sort: Score</option><option value="relative_strength_ratio_63">Sort: Relative strength</option><option value="volume_ratio_20">Sort: Volume ratio</option><option value="market_cap_crore">Sort: Market cap</option><option value="rsi14">Sort: RSI</option></select>
 <button class="btn" id="downloadFiltered">Download filtered CSV</button><button class="btn" id="downloadAll">Download full CSV</button><button class="btn" onclick="window.print()">Print</button>
 </div>
@@ -336,13 +339,16 @@ function renderActionCentre(){
  const changes=data.changes||[];
  $("changeList").innerHTML=changes.length?changes.slice(0,16).map(x=>'<div class="change-item"><span><b>'+esc(x.symbol)+'</b><br><span class="muted">'+esc(x.detail)+'</span></span><span class="badge">'+esc(x.type)+'</span></div>').join(""):'<div class="muted">Change tracking will populate after the next successful published run with a previous snapshot available.</div>';
  const sectors=data.sectors||[];
+ const sectorSelect=$("sectorFilter"),selectedSector=sectorSelect.value;
+ sectorSelect.innerHTML='<option value="">All sectors</option>'+sectors.filter(x=>x.sector&&x.sector!=="Unclassified").map(x=>'<option value="'+esc(x.sector)+'">'+esc(x.sector)+'</option>').join("");
+ sectorSelect.value=selectedSector;
  $("sectorRows").innerHTML=sectors.length?sectors.slice(0,15).map(x=>'<tr><td style="text-align:left">'+esc(x.sector)+'</td><td>'+fmt(x.stocks,0)+'</td><td>'+fmt(x.average_score,1)+'</td><td>'+fmt(x.above_ema50,0)+'</td><td>'+fmt(x.breakouts,0)+'</td><td>'+fmt(x.strong_rs,0)+'</td></tr>').join(""):'<tr><td colspan="6">Sector classifications are not available from this Yahoo screener response.</td></tr>';
 }
 $("priorityList").addEventListener("click",event=>{const b=event.target.closest("[data-open]");if(b){showDetail(b.dataset.open);window.StockChartPanel?.load(b.dataset.open)}});
 
 function render(){
- const q=$('search').value.toLowerCase().trim(),setup=$('setup').value,min=Number($('minscore').value),sort=$('sort').value,watch=getWatchlist();
- current=rows.filter(r=>(!q||(r.symbol+' '+(r.name||'')).toLowerCase().includes(q))&&(!setup||r.setup===setup)&&Number(r.score)>=min&&(!$('watchlistOnly').checked||watch.has(r.symbol)));
+ const q=$('search').value.toLowerCase().trim(),setup=$('setup').value,min=Number($('minscore').value),sort=$('sort').value,watch=getWatchlist(),minLiquidity=Number($('minLiquidity').value),extension=$('extensionFilter').value,sector=$('sectorFilter').value;
+ current=rows.filter(r=>(!q||(r.symbol+' '+(r.name||'')).toLowerCase().includes(q))&&(!setup||r.setup===setup)&&Number(r.score)>=min&&(!$('watchlistOnly').checked||watch.has(r.symbol))&&Number(r.average_daily_traded_value_20_inr||0)>=minLiquidity&&(!sector||r.sector===sector)&&(extension!=='not-stretched'||Number(r.distance_ema20_pct??0)<=10)&&(extension!=='near-ema20'||Math.abs(Number(r.distance_ema20_pct??999))<=5));
  current.sort((a,b)=>(Number(b[sort]??-Infinity)-Number(a[sort]??-Infinity))||String(a.symbol).localeCompare(String(b.symbol)));
  const pageSize=Number($('pageSize').value)||50,pageCount=Math.max(1,Math.ceil(current.length/pageSize));
  currentPage=Math.min(Math.max(1,currentPage),pageCount);
@@ -375,7 +381,7 @@ function download(list,name){
 }
 let searchTimer;
 $('search').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{currentPage=1;render()},120)});
-['setup','minscore','sort'].forEach(id=>$(id).addEventListener('change',()=>{currentPage=1;render()}));
+['setup','minscore','sort','minLiquidity','extensionFilter','sectorFilter'].forEach(id=>$(id).addEventListener('change',()=>{currentPage=1;render()}));
 $('pageSize').addEventListener('change',()=>{currentPage=1;render()});
 $('watchlistOnly').addEventListener('change',()=>{currentPage=1;render()});
 $('prevPage').addEventListener('click',()=>{currentPage=Math.max(1,currentPage-1);render()});
