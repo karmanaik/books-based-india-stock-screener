@@ -355,6 +355,43 @@ function renderActionCentre(){
 }
 $("priorityList").addEventListener("click",event=>{const b=event.target.closest("[data-open]");if(b){showDetail(b.dataset.open);window.StockChartPanel?.load(b.dataset.open)}});
 
+
+const alertKey="booksScreenerAlertsV1";
+let selectedSymbol=null;
+function getAlertRules(){try{return JSON.parse(localStorage.getItem(alertKey)||"{}")}catch(_){return {}}}
+function setAlertRules(value){localStorage.setItem(alertKey,JSON.stringify(value))}
+function alertLabel(rule){
+ const labels={score8:"Score ≥ 8",breakout:"Breakout setup",top15:"Top 15 ranking",adx25:"ADX ≥ 25 with +DI > −DI",below50:"Price below EMA50"};
+ return labels[rule]||rule;
+}
+function alertTriggered(row,rule){
+ if(!row)return false;
+ const rank=rows.findIndex(x=>x.symbol===row.symbol)+1;
+ if(rule==="score8")return Number(row.score)>=8;
+ if(rule==="breakout")return row.setup==="Breakout"||!!row.breakout_20d;
+ if(rule==="top15")return rank>0&&rank<=15;
+ if(rule==="adx25")return Number(row.adx14)>=25&&Number(row.plus_di14)>Number(row.minus_di14);
+ if(rule==="below50")return Number(row.close)<Number(row.ema50);
+ return false;
+}
+function renderAlerts(){
+ const rules=getAlertRules(),entries=Object.entries(rules),matches=[];
+ for(const item of entries){const row=rows.find(x=>x.symbol===item[0]);if(alertTriggered(row,item[1]))matches.push({symbol:item[0],rule:item[1]});}
+ $("alertsList").innerHTML=entries.length?entries.map(item=>{
+   const active=matches.some(x=>x.symbol===item[0]);
+   return '<div class="alert-entry"><span><b>'+esc(item[0])+'</b> · '+esc(alertLabel(item[1]))+'</span><span class="badge '+(active?'green':'')+'">'+(active?'Triggered':'Watching')+'</span></div>';
+ }).join(""):'<div class="muted">No alerts set. Open a stock and choose an alert rule.</div>';
+ if(typeof Notification!=="undefined"&&Notification.permission==="granted"&&matches.length){
+   const run=String(meta.run_datetime_ist||meta.market_data_date||"latest"),key="booksScreenerFired:"+run;
+   let fired=[];try{fired=JSON.parse(localStorage.getItem(key)||"[]")}catch(_){}
+   for(const match of matches){
+     const id=match.symbol+":"+match.rule;
+     if(!fired.includes(id)){new Notification("Stock screener alert · "+match.symbol,{body:alertLabel(match.rule)});fired.push(id);}
+   }
+   localStorage.setItem(key,JSON.stringify(fired));
+ }
+}
+
 function render(){
  const q=$('search').value.toLowerCase().trim(),setup=$('setup').value,min=Number($('minscore').value),sort=$('sort').value,watch=getWatchlist(),minLiquidity=Number($('minLiquidity').value),extension=$('extensionFilter').value,sector=$('sectorFilter').value;
  current=rows.filter(r=>(!q||(r.symbol+' '+(r.name||'')).toLowerCase().includes(q))&&(!setup||r.setup===setup)&&Number(r.score)>=min&&(!$('watchlistOnly').checked||watch.has(r.symbol))&&Number(r.average_daily_traded_value_20_inr||0)>=minLiquidity&&(!sector||r.sector===sector)&&(extension!=='not-stretched'||Number(r.distance_ema20_pct??0)<=10)&&(extension!=='near-ema20'||Math.abs(Number(r.distance_ema20_pct??999))<=5));
@@ -369,7 +406,7 @@ function render(){
 }
 $('rows').addEventListener('click',event=>{const star=event.target.closest('[data-watch]');if(star){event.stopPropagation();toggleWatch(star.dataset.watch);return}const tr=event.target.closest('tr[data-symbol]');if(tr){showDetail(tr.dataset.symbol);window.StockChartPanel?.load(tr.dataset.symbol)}});
 function showDetail(symbol){
- const r=rows.find(x=>x.symbol===symbol);if(!r)return;
+ const r=rows.find(x=>x.symbol===symbol);if(!r)return;\n selectedSymbol=symbol;$('alertRule').value=getAlertRules()[symbol]||'';$('alertState').textContent=getAlertRules()[symbol]?'Alert saved in this browser.':'No alert saved for this stock.';
  $('detail').classList.add('show');$('detailTitle').textContent=`${r.symbol} · ${r.name||''}`;$('detailDate').textContent=`As of ${r.date||'—'}`;
  const b=r.score_breakdown||{},items=[
  ['Market cap',`₹${fmt(r.market_cap_crore,0)} Cr`],['Trend score',`${fmt(b.trend,0)} / 3`],['Momentum score',`${fmt(b.momentum,0)} / 2`],['Participation score',`${fmt(b.participation,0)} / 2`],
@@ -397,6 +434,9 @@ $('prevPage').addEventListener('click',()=>{currentPage=Math.max(1,currentPage-1
 $('nextPage').addEventListener('click',()=>{currentPage+=1;render()});
 $('downloadFiltered').addEventListener('click',()=>download(current,'screened_candidates.csv'));
 $('downloadAll').addEventListener('click',()=>download(rows,'all_ranked_stocks.csv'));
-renderActionCentre();render();
+$('saveAlert').addEventListener('click',()=>{if(!selectedSymbol)return;const rule=$('alertRule').value;if(!rule){$('alertState').textContent='Choose an alert rule first.';return}const rules=getAlertRules();rules[selectedSymbol]=rule;setAlertRules(rules);$('alertState').textContent='Alert saved in this browser.';renderAlerts()});
+$('removeAlert').addEventListener('click',()=>{if(!selectedSymbol)return;const rules=getAlertRules();delete rules[selectedSymbol];setAlertRules(rules);$('alertRule').value='';$('alertState').textContent='Alert removed.';renderAlerts()});
+$('enableNotifications').addEventListener('click',async()=>{if(!('Notification' in window)){$('alertsList').textContent='Browser notifications are not supported.';return}const permission=await Notification.requestPermission();$('enableNotifications').textContent=permission==='granted'?'Notifications enabled':'Notifications not enabled';renderAlerts()});
+renderActionCentre();render();renderAlerts();
 </script></body></html>"""
     path.write_text(template.replace("__DATA__", embedded), encoding="utf-8")
