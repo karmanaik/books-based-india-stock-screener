@@ -10,7 +10,7 @@ This project is designed to run entirely on GitHub:
 - **GitHub Pages** serves the generated static dashboard.
 - No local machine, VPS, Cloudflare account, external database, or paid hosting service is required.
 
-The repository is public, so source code and generated dashboard/report files published through Pages are public too. GitHub-hosted Actions usage on public repositories is free under GitHub's applicable fair-use, concurrency, and platform limits; this does not mean unlimited execution or exemption from those limits.
+The repository is public, so source code and generated dashboard/report files published through Pages are public too. GitHub documents standard GitHub-hosted runners (including ubuntu-latest) as free and unlimited for public repositories. Individual jobs and repositories remain subject to GitHub's general timeout, concurrency, service, and acceptable-use rules.
 
 ## Screening universe
 
@@ -44,7 +44,7 @@ The workflow deploys with the official `actions/upload-pages-artifact` and `acti
 ## Data and operational caveats
 
 - Yahoo Finance data access and completeness are not guaranteed. The workflow fails rather than silently publishing an incomplete universe when its pagination or data-quality safeguards are tripped.
-- Scheduled weekday runs may skip publication when fresh benchmark data is unavailable (for example, exchange holidays or provider delays).
+- Each run screens the latest completed market session Yahoo Finance makes available. The dashboard displays the market-data date separately from the run date, and the workflow rejects data older than the configured staleness threshold.
 - The dashboard is static and local-browser interactive; search, filtering, sorting, pagination, and downloads do not require a backend server.
 - Outputs on GitHub Pages are public. Do not commit credentials, API keys, personal data, or private account details.
 
