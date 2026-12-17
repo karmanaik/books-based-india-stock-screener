@@ -36,7 +36,7 @@ The generated reports are written to `outputs/`. The Pages deployment workflow p
 
 1. In **Settings → Pages**, choose **GitHub Actions** as the build and deployment source.
 2. Enable GitHub Actions if prompted.
-3. Run the `Daily stock screen` workflow manually once, or wait for the weekday schedule (18:30 Asia/Kolkata).
+3. The workflow runs every 30 minutes during the NSE regular equity session (09:15–15:30 Asia/Kolkata; scheduled slots 09:15, 09:45, …, 15:15), plus an evening refresh at 18:30 on weekdays. You can also trigger it manually.
 4. After a successful deployment, the dashboard will be available at `https://karmanaik.github.io/books-based-india-stock-screener/`.
 
 The workflow deploys with the official `actions/upload-pages-artifact` and `actions/deploy-pages` actions. Generated data is rebuilt on every successful screening run.
@@ -46,6 +46,7 @@ The workflow deploys with the official `actions/upload-pages-artifact` and `acti
 - Yahoo Finance data access and completeness are not guaranteed. The workflow fails rather than silently publishing an incomplete universe when its pagination or data-quality safeguards are tripped.
 - Each run screens the latest completed market session Yahoo Finance makes available. The dashboard displays the market-data date separately from the run date, and the workflow rejects data older than the configured staleness threshold.
 - The dashboard is static and local-browser interactive; search, filtering, sorting, pagination, and downloads do not require a backend server.
+- The current indicator calculations use daily OHLCV bars (plus weekly trend checks). The 30-minute schedule refreshes the latest daily snapshot during market hours; it does not convert indicators into 30-minute intraday indicators. Intraday candles would be a separate methodology and data-history change.
 - Outputs on GitHub Pages are public. Do not commit credentials, API keys, personal data, or private account details.
 
 ## License and use
