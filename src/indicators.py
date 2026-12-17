@@ -33,6 +33,24 @@ def atr_wilder(frame: pd.DataFrame, period: int = 14) -> pd.Series:
     return tr.ewm(alpha=1 / period, adjust=False, min_periods=period).mean()
 
 
+def adx_dmi(frame: pd.DataFrame, period: int = 14) -> tuple[pd.Series, pd.Series, pd.Series]:
+    """Wilder-smoothed ADX with positive and negative directional indicators."""
+    high, low = frame["High"].astype(float), frame["Low"].astype(float)
+    prev_high, prev_low = high.shift(1), low.shift(1)
+    up_move = high - prev_high
+    down_move = prev_low - low
+    plus_dm = up_move.where((up_move > down_move) & (up_move > 0), 0.0)
+    minus_dm = down_move.where((down_move > up_move) & (down_move > 0), 0.0)
+    atr = atr_wilder(frame, period)
+    smooth_plus = plus_dm.ewm(alpha=1 / period, adjust=False, min_periods=period).mean()
+    smooth_minus = minus_dm.ewm(alpha=1 / period, adjust=False, min_periods=period).mean()
+    plus_di = 100 * smooth_plus / atr.replace(0, np.nan)
+    minus_di = 100 * smooth_minus / atr.replace(0, np.nan)
+    dx = 100 * (plus_di - minus_di).abs() / (plus_di + minus_di).replace(0, np.nan)
+    adx = dx.ewm(alpha=1 / period, adjust=False, min_periods=period).mean()
+    return adx, plus_di, minus_di
+
+
 def obv_series(close: pd.Series, volume: pd.Series) -> pd.Series:
     direction = np.sign(close.diff()).fillna(0)
     return (direction * volume).cumsum()
@@ -97,6 +115,8 @@ def analyze_symbol(
     e20, e50, e200 = ema(close, 20), ema(close, 50), ema(close, 200)
     rsi = rsi_wilder(close, 14)
     atr = atr_wilder(frame, 14)
+    adx, plus_di, minus_di = adx_dmi(frame, 14)
+    average_daily_traded_value_20 = (close * volume).rolling(20, min_periods=20).mean()
 
     macd = ema(close, 12) - ema(close, 26)
     macd_signal = ema(macd, 9)
@@ -240,6 +260,13 @@ def analyze_symbol(
             "price_structure": structure_points,
         },
         "atr14": round(last_atr, 4),
+        "adx14": round(float(adx.iloc[-1]), 2) if pd.notna(adx.iloc[-1]) else None,
+        "plus_di14": round(float(plus_di.iloc[-1]), 2) if pd.notna(plus_di.iloc[-1]) else None,
+        "minus_di14": round(float(minus_di.iloc[-1]), 2) if pd.notna(minus_di.iloc[-1]) else None,
+        "average_daily_traded_value_20_inr": round(float(average_daily_traded_value_20.iloc[-1]), 2) if pd.notna(average_daily_traded_value_20.iloc[-1]) else None,
+        "distance_ema20_pct": round((last_close / last_e20 - 1) * 100, 2) if last_e20 else None,
+        "distance_ema50_pct": round((last_close / last_e50 - 1) * 100, 2) if last_e50 else None,
+        "distance_ema200_pct": round((last_close / last_e200 - 1) * 100, 2) if last_e200 else None,
         "atr_stop_estimate": round(stop, 4),
         "risk_budget_inr": round(risk_budget, 2) if risk_budget is not None else None,
         "estimated_quantity": quantity,
