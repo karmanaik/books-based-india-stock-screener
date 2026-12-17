@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1728">
+<title>India Equity Research | Screener selection</title>
+<style>
+:root{color-scheme:dark;--bg:#081321;--panel:#101f32;--line:#24364c;--muted:#9eafc2;--text:#f4f7fb;--accent:#80c5d7}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#193653 0%,transparent 58%),var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center;padding:28px}
+main{width:min(100%,980px)}
+.kicker{font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:800;color:var(--accent)}
+h1{font-size:clamp(34px,6vw,56px);line-height:1.04;letter-spacing:-.045em;margin:13px 0}
+.lead{font-size:17px;color:var(--muted);margin:0 0 36px}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+a.card{min-height:260px;display:flex;flex-direction:column;text-decoration:none;color:inherit;background:linear-gradient(150deg,#14283e,#0e1b2b);border:1px solid var(--line);border-radius:18px;padding:25px;transition:transform .18s,border-color .18s,background .18s}
+a.card:hover,a.card:focus-visible{transform:translateY(-3px);border-color:#6eaabb;background:linear-gradient(150deg,#19334b,#10243a);outline:none}
+.num{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--accent)}
+h2{font-size:27px;letter-spacing:-.03em;margin:20px 0 8px}
+.desc{margin:0;color:var(--muted);max-width:38ch}
+.go{margin-top:auto;padding-top:28px;font-weight:750;color:var(--accent)}
+.note{font-size:12px;color:#8294a8;margin-top:24px}
+@media(max-width:640px){body{padding:22px}.options{grid-template-columns:1fr}a.card{min-height:220px}.lead{margin-bottom:25px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">Independent research workspaces</div>
+  <h1>India Equity Screener</h1>
+  <p class="lead">Choose how you want to evaluate the market.</p>
+  <section class="options" aria-label="Choose a screener">
+    <a class="card" href="./technical/">
+      <span class="num">01 / PRICE &amp; VOLUME</span>
+      <h2>Technical Screener</h2>
+      <p class="desc">Trend, momentum, relative strength, volume participation and price-structure analysis.</p>
+      <span class="go">Open technical screener ↗</span>
+    </a>
+    <a class="card" href="./fundamental/">
+      <span class="num">02 / BUSINESS &amp; VALUE</span>
+      <h2>Fundamental Screener</h2>
+      <p class="desc">Business quality, growth, valuation, financial strength, moat and accounting-risk analysis.</p>
+      <span class="go">Open fundamental screener ↗</span>
+    </a>
+  </section>
+  <p class="note">Separate engines · separate scoring · separate data · separate watchlists.</p>
+</main>
+</body>
+</html>

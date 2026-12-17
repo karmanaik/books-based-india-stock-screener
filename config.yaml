@@ -1,4 +1,4 @@
-# Independent books-based screener. All market-cap amounts are INR.
+# Independent technical screener settings. All market-cap amounts are INR.
 universe:
   region: in
   exchange: NSI
@@ -44,4 +44,4 @@ risk:
 output:
   directory: "outputs"
   keep_daily_archive: false
-  site_url: "https://karmanaik.github.io/books-based-india-stock-screener"
+  site_url: "https://karmanaik.github.io/books-based-india-stock-screener/technical/"

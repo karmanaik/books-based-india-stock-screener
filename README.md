@@ -1,38 +1,37 @@
-# Books-Based India Stock Screener
+# India Equity Screener
 
-An independent Python stock screener based on technical-analysis methods from John J. Murphy, Alexander Elder, and Martin J. Pring.
+Two independent NSE research workspaces are published from this repository. The website opens with a choice:
 
-## Deployment target
+- **Technical Screener:** [open technical workspace](https://karmanaik.github.io/books-based-india-stock-screener/technical/). Uses the existing Murphy/Elder/Pring-inspired technical methodology, its original score out of 10 and a separate 0–100 review-priority queue.
+- **Fundamental Screener:** [open fundamental workspace](https://karmanaik.github.io/books-based-india-stock-screener/fundamental/). Preserves the supplied fundamental engine, its strategy modes, quality/value/growth/moat/forensic analysis, sector and historical tools, and its own portfolio/watchlist features.
 
-This project is designed to run entirely on GitHub:
+The two workspaces are deliberately separate. They do not combine scores, candidate lists, data outputs, alerts, browser storage, or saved screens. The only shared elements are the public website landing page and GitHub Pages hosting.
 
-- **GitHub Actions** runs the Python screening backend on GitHub-hosted runners.
-- **GitHub Pages** serves the generated static dashboard.
-- No local machine, VPS, Cloudflare account, external database, or paid hosting service is required.
+## Deployment and schedules
 
-The repository is public, so source code and generated dashboard/report files published through Pages are public too. GitHub documents standard GitHub-hosted runners (including ubuntu-latest) as free and unlimited for public repositories. Individual jobs and repositories remain subject to GitHub's general timeout, concurrency, service, and acceptable-use rules.
+GitHub Actions runs the technical screener every 30 minutes during the NSE session (weekday schedule slots from 09:15 through 15:15 Asia/Kolkata) and once more at 18:30. The fundamental screener runs on weekdays at 16:00 Asia/Kolkata. Both can also be run by manually dispatching the workflow. The generated dashboards are deployed to GitHub Pages.
 
-## Screening universe
+- Landing page: `https://karmanaik.github.io/books-based-india-stock-screener/`
+- Technical data and dashboard: `/technical/` (generated from `outputs/`)
+- Fundamental data and dashboard: `/fundamental/` (generated from `docs/fundamental/data/`)
 
-Yahoo Finance's India/NSE equity screener is used to identify NSE-listed equities with reported market capitalisation of at least INR 5,000 crore. The results are a Yahoo Finance-derived universe, not an exchange-certified complete listing.
+## Technical screener
 
-## Methodology
+The technical engine remains in `src/`. It computes EMA 20/50/200, weekly EMA 13/26, RSI 14, MACD histogram, Pring-style KST, OBV, ATR 14, ADX/DMI, average traded value, volume expansion, 63-session relative strength versus NIFTY 50, breakout and pullback structures. The original rule-based score out of 10 is unchanged. The separate review-priority rules are in `src/priority.py` and are configurable in `config.yaml`.
 
-The screener computes EMA 20/50/200, weekly EMA 13/26, RSI 14, MACD histogram, Pring-style KST, OBV, ATR 14, ADX/DMI, average traded value, volume expansion, 63-session relative strength versus NIFTY 50, breakout and pullback structures. Candidates receive a rule-based score out of 10 and a descriptive setup label. A separate configurable priority model reduces the list to a smaller review queue without changing the original score. These are research/watchlist classifications, not investment advice or automatic buy/sell instructions.
+The priority model is a research queue, not an estimate of future return. Its first calibration used a single market snapshot and was not backtested. Yahoo Finance universe coverage is not an exchange-certified complete NSE security master, and the current source did not provide sector/industry classifications for the technical universe.
 
-## Review-priority model
+## Fundamental screener
 
-The original 0–10 Murphy/Elder/Pring checklist score is retained unchanged. A separate 0–100 **Priority score** is used only to order the review queue. The initial priority gates require: book score ≥7; daily EMA50 > EMA200 and price above EMA50; positive weekly trend; average 20-session traded value ≥₹10 crore/day; 63-session relative strength versus NIFTY 50 ≥1.0; ADX ≥18 with +DI above −DI; RSI 45–75; price no more than 3% below or 10% above EMA20; and an actionable setup. Breakouts also require volume at least 1.5× the prior 20-session average. Stocks passing these gates and a Priority score ≥82 form the priority band; the dashboard displays the top 15.
+The supplied fundamental application and screening engine are retained separately under `fundamental/`. The engine is run through `fundamental/runner.py`, and the published data is kept in `docs/fundamental/data/`. See [the fundamental methodology](https://karmanaik.github.io/books-based-india-stock-screener/fundamental/METHODOLOGY.md) for the source methodology and workspace-specific features.
 
-The Priority score rewards the original score, daily/weekly trend alignment, ADX/DMI confirmation, relative strength, liquidity and volume confirmation. It penalises excessive EMA20 extension and elevated RSI. Every stock retains its original book score and shows the priority reasons and risk flags. These thresholds are configurable in `config.yaml`.
+Run locally (after installing the dependencies in `requirements.txt`):
 
-### Calibration against the latest published snapshot
+```bash
+python fundamental/runner.py screener --min-mcap-cr 5000 --workers 6 --output-dir docs/fundamental/data
+```
 
-The snapshot used for the first calibration contained 763 ranked stocks (market data dated 17 December 2026): 179 had a raw book score ≥7; 83 passed the stricter priority gates; 16 also reached the 82/100 Priority threshold, so the dashboard presents the top 15. This is a distribution check on one snapshot, not a historical performance test or evidence of profitability. Thresholds should be validated with a proper historical walk-forward study before being treated as predictive.
-
-Yahoo's current screener response did not provide sector/industry classifications for these symbols. The sector panel therefore reports that classifications are unavailable instead of placing all stocks into a misleading "Unclassified" sector. A trusted sector mapping source is needed before sector rankings can be populated.
-
-## Local development
+## Local technical development
 
 ```bash
 python -m venv .venv
@@ -42,28 +41,10 @@ python -m src.main --config config.yaml
 python -m unittest discover -s tests -v
 ```
 
-The generated reports are written to `outputs/`. The Pages deployment workflow publishes the static dashboard from the generated output.
+## GitHub Pages setup
 
-## GitHub setup
+In **Settings → Pages**, select **GitHub Actions** as the deployment source. The workflow builds separate `/technical/` and `/fundamental/` subdirectories under the Pages artifact. Generated outputs are public because this is a public repository.
 
-1. In **Settings → Pages**, choose **GitHub Actions** as the build and deployment source.
-2. Enable GitHub Actions if prompted.
-3. The workflow runs every 30 minutes during the NSE regular equity session (09:15–15:30 Asia/Kolkata; scheduled slots 09:15, 09:45, …, 15:15), plus an evening refresh at 18:30 on weekdays. You can also trigger it manually.
-4. After a successful deployment, the dashboard will be available at `https://karmanaik.github.io/books-based-india-stock-screener/`.
+## Data and use limitations
 
-The workflow deploys with the official `actions/upload-pages-artifact` and `actions/deploy-pages` actions. Generated data is rebuilt on every successful screening run.
-
-## Data and operational caveats
-
-- Yahoo Finance data access and completeness are not guaranteed. The workflow fails rather than silently publishing an incomplete universe when its pagination or data-quality safeguards are tripped.
-- Each run screens the latest completed market session Yahoo Finance makes available. The dashboard displays the market-data date separately from the run date, and the workflow rejects data older than the configured staleness threshold.
-- The dashboard is static and local-browser interactive; search, filtering, sorting, pagination, watchlist, per-stock alert rules and downloads do not require a backend server. Optional browser notifications work while the dashboard is open or refreshed; GitHub Pages does not send background push notifications. The first screen prioritises a top-15 review queue, change detection versus the last published snapshot, and sector-strength summaries when Yahoo supplies sector classifications.
-- Stock charts use TradingView Lightweight Charts 5.4.0 (Apache 2.0), bundled into the Pages build. Per-symbol daily OHLCV histories are published as separate JSON files and fetched only when a stock is opened, rather than downloaded for the full universe on initial page load. Charts include 1D/1W/1M candles, 3M/6M/1Y/2Y/ALL history ranges, volume, EMA 20/50/200, Bollinger Bands, rolling VWAP 20, and a selectable RSI, MACD, ADX/DMI, Stochastic, ATR, OBV, MFI or KST panel.
-- Weekly and monthly chart candles are aggregated from Yahoo daily bars. These are not native intraday candles; the data feed is not real-time and indicator values depend on the selected aggregated timeframe.
-- TradingView Lightweight Charts is not the proprietary Advanced Charts/Trading Platform library. It supplies the fast interactive chart rendering; this project computes and supplies its own indicators and data. The chart includes the required TradingView attribution.
-- The current indicator calculations use daily OHLCV bars (plus weekly trend checks). The 30-minute schedule refreshes the latest daily snapshot during market hours; it does not convert indicators into 30-minute intraday indicators. Intraday candles would be a separate methodology and data-history change.
-- Outputs on GitHub Pages are public. Do not commit credentials, API keys, personal data, or private account details.
-
-## License and use
-
-This repository is provided for educational and research purposes. Verify data independently and do your own due diligence before making financial decisions.
+Yahoo Finance data availability, completeness, and classification coverage are not guaranteed. Each screen is a rule-based research tool, not a buy/sell recommendation. Verify financial statements, company disclosures, price data and assumptions independently before making decisions. Outputs on GitHub Pages are public; do not commit secrets, API keys, private account details or personal data.

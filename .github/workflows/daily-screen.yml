@@ -1,22 +1,27 @@
-name: Books-based India stock screener and GitHub Pages deployment
+name: Independent India equity screeners and GitHub Pages
 
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "docs/fundamental/data/**"
   schedule:
-    # 09:15, 09:45, ... 14:45 IST on weekdays
+    # Technical refreshes: 09:15, 09:45, ... 14:45 IST
     - cron: "15,45 9-14 * * 1-5"
       timezone: "Asia/Kolkata"
-    # Final half-hour slot: 15:15 IST
+    # Last regular technical refresh
     - cron: "15 15 * * 1-5"
       timezone: "Asia/Kolkata"
-    # Evening refresh after the market session
+    # Fundamental screener: once after market close
+    - cron: "0 16 * * 1-5"
+      timezone: "Asia/Kolkata"
+    # Evening technical refresh
     - cron: "30 18 * * 1-5"
       timezone: "Asia/Kolkata"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -27,7 +32,7 @@ concurrency:
 jobs:
   screen-and-deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 70
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -57,42 +62,90 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
 
-      - name: Run unit tests
+      - name: Run technical screener tests
         run: python -m unittest discover -s tests -v
 
-      - name: Run daily stock screen
+      - name: Run technical screener
         run: python -m src.main --config config.yaml
 
-      - name: Validate generated dashboard JavaScript
+      - name: Run independent fundamental screener
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && github.event.schedule == '0 16 * * 1-5')
         run: |
+          mkdir -p docs/fundamental/data
+          python fundamental/runner.py screener --min-mcap-cr 5000 --workers 6 --output-dir docs/fundamental/data
+
+      - name: Commit fundamental data snapshot
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && github.event.schedule == '0 16 * * 1-5')
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/fundamental/data/screener_results.json docs/fundamental/data/screener_results.csv docs/fundamental/data/history.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh independent fundamental screener data"
+            git push
+          fi
+
+      - name: Validate generated dashboards and data
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          json.loads(Path("outputs/latest.json").read_text(encoding="utf-8"))
+          page = Path("outputs/latest_dashboard.html").read_text(encoding="utf-8")
+          if "<html" not in page.lower():
+              raise SystemExit("Technical dashboard HTML is missing")
+          fdata = Path("docs/fundamental/data/screener_results.json")
+          if fdata.exists():
+              json.loads(fdata.read_text(encoding="utf-8"))
+          fpage = Path("fundamental/payload/index.html.xz.b64.part-00")
+          if not fpage.exists():
+              raise SystemExit("Fundamental UI payload is missing")
+          print("Technical and fundamental output checks passed.")
+          PY
           python - <<'PY'
           import re
           from pathlib import Path
           source = Path("outputs/latest_dashboard.html").read_text(encoding="utf-8")
           scripts = re.findall(r'<script(?![^>]*\\bsrc=)(?![^>]*\\btype=)[^>]*>(.*?)</script>', source, flags=re.I | re.S)
           if not scripts:
-              raise SystemExit("No inline dashboard JavaScript found")
+              raise SystemExit("No inline technical dashboard JavaScript found")
           Path("/tmp/dashboard-inline.js").write_text(scripts[-1], encoding="utf-8")
           PY
           node --check /tmp/dashboard-inline.js
 
-      - name: Build Pages site
+      - name: Build separate Pages workspaces
         run: |
-          mkdir -p site
-          cp outputs/latest_dashboard.html site/index.html
-          mkdir -p site/chart_data site/assets
-          cp outputs/latest.json outputs/latest_ranked.csv outputs/latest_candidates.csv outputs/universe_audit.csv outputs/latest_run_metadata.json outputs/chart_manifest.json site/
-          cp -R outputs/chart_data/. site/chart_data/
-          cp web/chart-app.js site/assets/chart-app.js
-          cp node_modules/lightweight-charts/dist/lightweight-charts.standalone.production.js site/assets/
-          cp node_modules/lightweight-charts/LICENSE site/assets/LIGHTWEIGHT_CHARTS_LICENSE.txt
-          if [ -f node_modules/lightweight-charts/NOTICE ]; then cp node_modules/lightweight-charts/NOTICE site/assets/LIGHTWEIGHT_CHARTS_NOTICE.txt; fi
+          mkdir -p site/technical/chart_data site/technical/assets site/fundamental/data
+          cp outputs/latest_dashboard.html site/technical/index.html
+          cp outputs/latest.json outputs/latest_ranked.csv outputs/latest_candidates.csv outputs/universe_audit.csv outputs/latest_run_metadata.json outputs/chart_manifest.json site/technical/
+          cp -R outputs/chart_data/. site/technical/chart_data/
+          cp web/chart-app.js site/technical/assets/chart-app.js
+          cp node_modules/lightweight-charts/dist/lightweight-charts.standalone.production.js site/technical/assets/
+          cp node_modules/lightweight-charts/LICENSE site/technical/assets/LIGHTWEIGHT_CHARTS_LICENSE.txt
+          if [ -f node_modules/lightweight-charts/NOTICE ]; then cp node_modules/lightweight-charts/NOTICE site/technical/assets/LIGHTWEIGHT_CHARTS_NOTICE.txt; fi
+
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          p = Path("site/technical/index.html")
+          s = p.read_text(encoding="utf-8")
+          link = '<a href="../" style="position:fixed;z-index:10000;top:10px;left:12px;padding:8px 12px;border-radius:8px;background:#0f172a;color:#fff;font:600 12px/1.2 system-ui;text-decoration:none;box-shadow:0 2px 10px #0002">← Screener selection</a>'
+          s, count = re.subn(r"(<body\\b[^>]*>)", lambda m: m.group(1) + link, s, count=1, flags=re.I)
+          if count != 1:
+              raise SystemExit("Could not add technical dashboard back link")
+          p.write_text(s, encoding="utf-8")
+          PY
+
+          cat fundamental/payload/index.html.xz.b64.part-* | base64 -d | xz -dc > site/fundamental/index.html
+          cat fundamental/payload/METHODOLOGY.md.xz.b64.part-* | base64 -d | xz -dc > site/fundamental/METHODOLOGY.md
+          if [ -d docs/fundamental/data ]; then cp -R docs/fundamental/data/. site/fundamental/data/; fi
+          cp web/landing.html site/index.html
           cat > site/README.txt <<'EOF'
-          Books-based India Stock Screener
-          Python processing runs in GitHub Actions. This site contains the latest
-          completed snapshot, with CSV and JSON downloads alongside index.html.
-          Yahoo Finance screener coverage is not an exchange-certified complete NSE list.
-          Scores are rule-based research classifications, not buy/sell recommendations.
+          India Equity Research — independent Technical and Fundamental workspaces.
+          The two screeners retain separate methodologies, scores, datasets and browser storage.
+          Technical data refreshes through scheduled GitHub Actions.
+          The Fundamental screener is refreshed after market close on weekdays.
+          This site is public; research outputs are not investment recommendations.
           EOF
 
       - name: Configure GitHub Pages
