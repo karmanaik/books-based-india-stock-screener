@@ -243,7 +243,30 @@ tbody tr{cursor:pointer}tbody tr:hover,tbody tr.selected{background:var(--soft)}
 .detail{display:none;margin-top:12px}.detail.show{display:block}.detailgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.detailitem{background:#f7f9fa;border-radius:8px;padding:10px}.detailitem span{display:block;color:var(--muted);font-size:10px}.detailitem b{font-size:13px}
 .notice{margin-top:14px;color:var(--muted);font-size:11px;line-height:1.6}.empty{text-align:center;padding:32px;color:var(--muted)}
 .pager{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:#fff}.pager button:disabled{opacity:.45;cursor:not-allowed}.pager select{border:1px solid var(--line);border-radius:8px;padding:7px;background:#fff;color:var(--ink)}
-@media(max-width:800px){.wrap{padding:14px}.cards{grid-template-columns:repeat(2,1fr)}.detailgrid{grid-template-columns:repeat(2,1fr)}.meta{text-align:left}}
+
+.action-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;margin:12px 0}
+.action-panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px;min-width:0}
+.action-panel h2{font-size:15px;margin:0 0 10px}.priority-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.priority-item{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px;cursor:pointer;min-width:0}
+.priority-item:hover{border-color:var(--blue);background:var(--soft)}.priority-name{font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.priority-meta{color:var(--muted);font-size:10px;white-space:nowrap}.change-list{display:grid;gap:7px;max-height:270px;overflow:auto}
+.change-item{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #edf0f2;padding:7px 0;font-size:12px}
+.sector-table{width:100%;min-width:0;font-size:11px}.sector-table th,.sector-table td{padding:7px 6px}.sector-table tr{cursor:pointer}
+.watch-btn{border:0;background:transparent;color:#b78b2c;font-size:17px;cursor:pointer;padding:0 5px}
+.chart-panel{background:#0c1422;color:#e7edf5;border:1px solid #26354a;border-radius:14px;margin:14px 0;padding:14px;overflow:hidden}
+.chart-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.chart-symbol{font-size:20px;font-weight:800}.chart-status{color:#9eacc0;font-size:11px}
+.chart-controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0}
+.chart-btn{border:1px solid #33435a;background:#141f30;color:#bdc9d8;border-radius:7px;padding:7px 10px;font-size:11px;cursor:pointer}
+.chart-btn.active{background:#294f70;border-color:#5796c6;color:#fff}
+.chart-label{color:#91a1b5;font-size:10px;margin:0 4px 0 9px}
+.chart-check{font-size:11px;color:#b9c5d4;display:flex;align-items:center;gap:4px;margin-right:6px}
+.chart-select{border:1px solid #33435a;background:#141f30;color:#dce5ef;border-radius:7px;padding:7px;font-size:11px}
+.chart-pane-title{font-size:11px;color:#a8b5c7;padding:7px 3px 3px}
+.chart-plot{width:100%;height:420px}.chart-volume{height:105px}.chart-indicator{height:175px}
+.chart-foot{color:#78889d;font-size:10px;line-height:1.5;margin-top:9px}.chart-footer-link{color:#9fc6e8}
+@media(max-width:800px){.action-grid{grid-template-columns:1fr}.priority-list{grid-template-columns:1fr}.chart-plot{height:330px}}
+\n@media(max-width:800px){.wrap{padding:14px}.cards{grid-template-columns:repeat(2,1fr)}.detailgrid{grid-template-columns:repeat(2,1fr)}.meta{text-align:left}}
 @media print{body{background:#fff}.toolbar{display:none}.wrap{padding:0}}
 </style></head><body><div class="wrap">
 <header class="top"><div><div class="kicker">Murphy · Elder · Pring · Daily market screen</div><h1>India Technical Screener</h1><p class="sub">NSE equities with Yahoo Finance market cap ≥ ₹5,000 crore.</p></div>
@@ -254,19 +277,46 @@ tbody tr{cursor:pointer}tbody tr:hover,tbody tr.selected{background:var(--soft)}
 <div class="card"><div class="label">HIGHLIGHTED</div><div class="value" id="highlighted">—</div></div>
 <div class="card"><div class="label">DATA FAILURES</div><div class="value" id="failures">—</div></div>
 </div>
+
+<div class="action-grid">
+<section class="action-panel"><h2>Priority shortlist · Top 15</h2><div class="priority-list" id="priorityList"></div><p class="muted">A ranked review queue, not an automatic buy list.</p></section>
+<section class="action-panel"><h2>What's changed since last publish?</h2><div class="change-list" id="changeList"></div></section>
+</div>
+<section class="action-panel" style="margin-bottom:12px"><h2>Sector strength</h2><div class="tablewrap"><table class="sector-table"><thead><tr><th style="text-align:left">Sector</th><th>Stocks</th><th>Avg score</th><th>Above EMA50</th><th>Breakouts</th><th>Strong RS</th></tr></thead><tbody id="sectorRows"></tbody></table></div></section>
 <div class="toolbar">
-<input id="search" type="search" placeholder="Search ticker or company">
+<input id="search" type="search" placeholder="Search ticker or company"><label class="chart-check" style="color:#495865"><input id="watchlistOnly" type="checkbox"> Watchlist only</label>
 <select id="setup"><option value="">All setups</option><option>Breakout</option><option>Trend pullback</option><option>Momentum continuation</option><option>Watch</option></select>
 <select id="minscore"><option value="0">Any score</option><option value="5" selected>Score ≥ 5</option><option value="7">Score ≥ 7</option><option value="8">Score ≥ 8</option></select>
 <select id="sort"><option value="score">Sort: Score</option><option value="relative_strength_ratio_63">Sort: Relative strength</option><option value="volume_ratio_20">Sort: Volume ratio</option><option value="market_cap_crore">Sort: Market cap</option><option value="rsi14">Sort: RSI</option></select>
 <button class="btn" id="downloadFiltered">Download filtered CSV</button><button class="btn" id="downloadAll">Download full CSV</button><button class="btn" onclick="window.print()">Print</button>
 </div>
 <section class="section"><div class="section-head"><h2>Ranked candidates</h2><span id="resultCount" class="count">—</span></div>
-<div class="tablewrap"><table><thead><tr><th>Symbol</th><th>Market cap ₹Cr</th><th>Setup</th><th>Score</th><th>Close</th><th>RSI 14</th><th>Volume ×</th><th>RS 63d</th><th>ATR 14</th><th>ATR stop</th><th>Qty*</th></tr></thead><tbody id="rows"></tbody></table></div><div class="pager"><label class="muted" for="pageSize">Rows</label><select id="pageSize" aria-label="Rows per page"><option>25</option><option selected>50</option><option>100</option></select><span id="pageLabel" class="count">Page 1 of 1</span><button class="btn" id="prevPage" type="button">Previous</button><button class="btn" id="nextPage" type="button">Next</button></div></section>
+<div class="tablewrap"><table><thead><tr><th>Star</th><th>Symbol</th><th>Market cap ₹Cr</th><th>Setup</th><th>Score</th><th>Close</th><th>RSI 14</th><th>ADX 14</th><th>Volume ×</th><th>Avg traded ₹Cr</th><th>RS 63d</th><th>EMA20 dist.</th><th>ATR stop</th></tr></thead><tbody id="rows"></tbody></table></div><div class="pager"><label class="muted" for="pageSize">Rows</label><select id="pageSize" aria-label="Rows per page"><option>25</option><option selected>50</option><option>100</option></select><span id="pageLabel" class="count">Page 1 of 1</span><button class="btn" id="prevPage" type="button">Previous</button><button class="btn" id="nextPage" type="button">Next</button></div></section>
 <section class="card detail" id="detail"><div class="section-head" style="padding:0 0 12px;border:0"><h2 id="detailTitle">Candidate details</h2><span class="count" id="detailDate"></span></div><div id="detailGrid" class="detailgrid"></div></section>
+<section class="chart-panel" id="chartPanel" hidden>
+  <div class="chart-top"><div><div class="chart-symbol" id="chartSymbol">Select a stock</div><div class="chart-status" id="chartStatus">Choose a stock from the table to load its chart.</div></div><div class="chart-status" id="chartDate"></div></div>
+  <div class="chart-status" id="chartOhlc" style="margin-top:8px"></div>
+  <div class="chart-controls"><span class="chart-label">CANDLE</span><button class="chart-btn active" data-timeframe="1D">1D</button><button class="chart-btn" data-timeframe="1W">1W</button><button class="chart-btn" data-timeframe="1M">1M</button><span class="chart-label">RANGE</span><button class="chart-btn" data-range="3M">3M</button><button class="chart-btn" data-range="6M">6M</button><button class="chart-btn active" data-range="1Y">1Y</button><button class="chart-btn" data-range="2Y">2Y</button><button class="chart-btn" data-range="ALL">ALL</button></div>
+  <div class="chart-controls"><span class="chart-label">OVERLAYS</span>
+    <label class="chart-check"><input id="ovEma20" type="checkbox" checked> EMA 20</label>
+    <label class="chart-check"><input id="ovEma50" type="checkbox" checked> EMA 50</label>
+    <label class="chart-check"><input id="ovEma200" type="checkbox"> EMA 200</label>
+    <label class="chart-check"><input id="ovBollinger" type="checkbox"> Bollinger</label>
+    <label class="chart-check"><input id="ovVwap" type="checkbox"> Rolling VWAP</label>
+    <span class="chart-label">LOWER INDICATOR</span>
+    <select id="indicatorSelect" class="chart-select"><option>RSI</option><option>MACD</option><option>ADX</option><option>Stochastic</option><option>ATR</option><option>OBV</option><option>MFI</option><option>KST</option></select>
+  </div>
+  <div class="chart-pane-title">Price · Candlesticks and overlays</div><div id="priceChart" class="chart-plot"></div>
+  <div class="chart-pane-title">Volume · Up/down volume and 20-period average</div><div id="volumeChart" class="chart-volume"></div>
+  <div class="chart-pane-title" id="indicatorTitle">RSI indicator</div><div id="indicatorChart" class="chart-indicator"></div>
+  <p class="chart-foot">Historical daily OHLCV from Yahoo Finance. 1W and 1M candles are aggregated from daily data. Indicators are locally calculated for the selected candle interval. This is not a real-time exchange feed. TradingView Lightweight Charts™ · <a class="chart-footer-link" href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a>.</p>
+</section>
+
 <p class="notice">* Quantity is generated only when account equity has been configured. ATR stop is indicative, not an order or guaranteed execution price. A score is a checklist count, not a probability of profit. The universe is limited to Yahoo Finance screener results and is not an exchange-certified complete NSE universe. Data from Yahoo Finance via yfinance; apply provider terms and validate rules before use.</p>
 </div>
 <script id="payload" type="application/json">__DATA__</script>
+<script src="assets/lightweight-charts.standalone.production.js"></script>
+<script src="assets/chart-app.js"></script>
 <script>
 const data=JSON.parse(document.getElementById('payload').textContent),$=id=>document.getElementById(id);
 const rows=data.ranked||[],meta=data.metadata||{};
@@ -276,9 +326,23 @@ $('runmeta').textContent=`Run ${meta.run_date_ist||'—'} · Market data ${meta.
 $('universe').textContent=fmt(meta.universe_eligible,0);$('screened').textContent=fmt(meta.ranked_rows,0);
 $('highlighted').textContent=fmt((data.highlighted||[]).length,0);$('failures').textContent=fmt(meta.history_failed,0);
 let current=[],currentPage=1;
+const watchKey="booksScreenerWatchlistV1";
+function getWatchlist(){try{return new Set(JSON.parse(localStorage.getItem(watchKey)||"[]"))}catch(_){return new Set()}}
+function setWatchlist(items){localStorage.setItem(watchKey,JSON.stringify(Array.from(items)))}
+function toggleWatch(symbol){const set=getWatchlist();if(set.has(symbol))set.delete(symbol);else set.add(symbol);setWatchlist(set);render();renderActionCentre()}
+function renderActionCentre(){
+ const top=rows.slice(0,15),list=$("priorityList");
+ list.innerHTML=top.length?top.map(r=>'<button class="priority-item" data-open="'+esc(r.symbol)+'"><span class="priority-name">'+esc(r.symbol)+'</span><span class="priority-meta">'+esc(r.setup)+' · '+fmt(r.score,0)+'/10</span></button>').join(""):'<div class="muted">No priority candidates in this snapshot.</div>';
+ const changes=data.changes||[];
+ $("changeList").innerHTML=changes.length?changes.slice(0,16).map(x=>'<div class="change-item"><span><b>'+esc(x.symbol)+'</b><br><span class="muted">'+esc(x.detail)+'</span></span><span class="badge">'+esc(x.type)+'</span></div>').join(""):'<div class="muted">Change tracking will populate after the next successful published run with a previous snapshot available.</div>';
+ const sectors=data.sectors||[];
+ $("sectorRows").innerHTML=sectors.length?sectors.slice(0,15).map(x=>'<tr><td style="text-align:left">'+esc(x.sector)+'</td><td>'+fmt(x.stocks,0)+'</td><td>'+fmt(x.average_score,1)+'</td><td>'+fmt(x.above_ema50,0)+'</td><td>'+fmt(x.breakouts,0)+'</td><td>'+fmt(x.strong_rs,0)+'</td></tr>').join(""):'<tr><td colspan="6">Sector classifications are not available from this Yahoo screener response.</td></tr>';
+}
+$("priorityList").addEventListener("click",event=>{const b=event.target.closest("[data-open]");if(b){showDetail(b.dataset.open);window.StockChartPanel?.load(b.dataset.open)}});
+
 function render(){
  const q=$('search').value.toLowerCase().trim(),setup=$('setup').value,min=Number($('minscore').value),sort=$('sort').value;
- current=rows.filter(r=>(!q||`${r.symbol} ${r.name||''}`.toLowerCase().includes(q))&&(!setup||r.setup===setup)&&Number(r.score)>=min);
+ current=rows.filter(r=>(!q||(r.symbol+' '+(r.name||'')).toLowerCase().includes(q))&&(!setup||r.setup===setup)&&Number(r.score)>=min&&(!$('watchlistOnly').checked||watch.has(r.symbol)));
  current.sort((a,b)=>(Number(b[sort]??-Infinity)-Number(a[sort]??-Infinity))||String(a.symbol).localeCompare(String(b.symbol)));
  const pageSize=Number($('pageSize').value)||50,pageCount=Math.max(1,Math.ceil(current.length/pageSize));
  currentPage=Math.min(Math.max(1,currentPage),pageCount);
@@ -286,9 +350,9 @@ function render(){
  $('resultCount').textContent=`${current.length} matches · ${rows.length} symbols total`;
  $('pageLabel').textContent=`Page ${currentPage} of ${pageCount}`;
  $('prevPage').disabled=currentPage<=1;$('nextPage').disabled=currentPage>=pageCount;
- $('rows').innerHTML=pageRows.length?pageRows.map(r=>`<tr data-symbol="${esc(r.symbol)}"><td><span class="symbol">${esc(r.symbol)}</span><div class="muted">${esc(r.name||'')}</div></td><td>${fmt(r.market_cap_crore,0)}</td><td><span class="badge ${r.setup==='Breakout'||r.setup==='Trend pullback'?'green':r.setup==='Momentum continuation'?'amber':''}">${esc(r.setup)}</span></td><td><b>${fmt(r.score,0)}/${fmt(r.score_max,0)}</b></td><td>${fmt(r.close)}</td><td>${fmt(r.rsi14,1)}</td><td>${fmt(r.volume_ratio_20,2)}×</td><td>${fmt(r.relative_strength_ratio_63,3)}×</td><td>${fmt(r.atr14)}</td><td>${fmt(r.atr_stop_estimate)}</td><td>${r.estimated_quantity===null?'—':fmt(r.estimated_quantity,0)}</td></tr>`).join(''):'<tr><td colspan="11"><div class="empty">No rows match these filters.</div></td></tr>';
+ $('rows').innerHTML=pageRows.length?pageRows.map(r=>'<tr data-symbol="'+esc(r.symbol)+'"><td><button class="watch-btn" data-watch="'+esc(r.symbol)+'" title="Toggle watchlist">'+(watch.has(r.symbol)?'★':'☆')+'</button></td><td><span class="symbol">'+esc(r.symbol)+'</span><div class="muted">'+esc(r.name||'')+'</div></td><td>'+fmt(r.market_cap_crore,0)+'</td><td><span class="badge '+(r.setup==='Breakout'||r.setup==='Trend pullback'?'green':r.setup==='Momentum continuation'?'amber':'')+'">'+esc(r.setup)+'</span></td><td><b>'+fmt(r.score,0)+'/'+fmt(r.score_max,0)+'</b></td><td>'+fmt(r.close)+'</td><td>'+fmt(r.rsi14,1)+'</td><td>'+fmt(r.adx14,1)+'</td><td>'+fmt(r.volume_ratio_20,2)+'×</td><td>'+fmt((r.average_daily_traded_value_20_inr||0)/10000000,1)+'</td><td>'+fmt(r.relative_strength_ratio_63,3)+'×</td><td>'+fmt(r.distance_ema20_pct,1)+'%</td><td>'+fmt(r.atr_stop_estimate)+'</td></tr>').join(''):'<tr><td colspan="13"><div class="empty">No rows match these filters.</div></td></tr>';
 }
-$('rows').addEventListener('click',event=>{const tr=event.target.closest('tr[data-symbol]');if(tr)showDetail(tr.dataset.symbol)});
+$('rows').addEventListener('click',event=>{const star=event.target.closest('[data-watch]');if(star){event.stopPropagation();toggleWatch(star.dataset.watch);return}const tr=event.target.closest('tr[data-symbol]');if(tr){showDetail(tr.dataset.symbol);window.StockChartPanel?.load(tr.dataset.symbol)}});
 function showDetail(symbol){
  const r=rows.find(x=>x.symbol===symbol);if(!r)return;
  $('detail').classList.add('show');$('detailTitle').textContent=`${r.symbol} · ${r.name||''}`;$('detailDate').textContent=`As of ${r.date||'—'}`;
@@ -298,7 +362,7 @@ function showDetail(symbol){
  ['Weekly trend',r.weekly_bull?'Positive':'Not positive'],['OBV',r.obv_rising_20?'Rising':'Not rising'],
  ['Breakout',r.breakout_20d?'Above prior 20-day high':'No'],['EMA20 pullback',r.pullback_ema20?'Yes':'No'],
  ['MACD histogram',fmt(r.macd_histogram,4)],['KST / signal',`${fmt(r.kst,2)} / ${fmt(r.kst_signal,2)}`],
- ['ATR stop estimate',fmt(r.atr_stop_estimate)],['Estimated quantity',r.estimated_quantity===null?'Not configured':fmt(r.estimated_quantity,0)]
+ ['ATR stop estimate',fmt(r.atr_stop_estimate)],['ADX 14',fmt(r.adx14,1)],['+DI / −DI',fmt(r.plus_di14,1)+' / '+fmt(r.minus_di14,1)],['Average traded value 20d','₹'+fmt((r.average_daily_traded_value_20_inr||0)/10000000,1)+' Cr/day'],['Distance from EMA20',fmt(r.distance_ema20_pct,1)+'%'],['Distance from EMA50',fmt(r.distance_ema50_pct,1)+'%'],['Distance from EMA200',fmt(r.distance_ema200_pct,1)+'%'],['Sector / industry',(r.sector||'Unknown')+' / '+(r.industry||'Unknown')],['Estimated quantity',r.estimated_quantity===null?'Not configured':fmt(r.estimated_quantity,0)]
  ];
  $('detailGrid').innerHTML=items.map(([k,v])=>`<div class="detailitem"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
  $('detail').scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -313,10 +377,11 @@ let searchTimer;
 $('search').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{currentPage=1;render()},120)});
 ['setup','minscore','sort'].forEach(id=>$(id).addEventListener('change',()=>{currentPage=1;render()}));
 $('pageSize').addEventListener('change',()=>{currentPage=1;render()});
+$('watchlistOnly').addEventListener('change',()=>{currentPage=1;render()});
 $('prevPage').addEventListener('click',()=>{currentPage=Math.max(1,currentPage-1);render()});
 $('nextPage').addEventListener('click',()=>{currentPage+=1;render()});
 $('downloadFiltered').addEventListener('click',()=>download(current,'screened_candidates.csv'));
 $('downloadAll').addEventListener('click',()=>download(rows,'all_ranked_stocks.csv'));
-render();
+renderActionCentre();render();
 </script></body></html>"""
     path.write_text(template.replace("__DATA__", embedded), encoding="utf-8")
