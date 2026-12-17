@@ -265,6 +265,7 @@ tbody tr{cursor:pointer}tbody tr:hover,tbody tr.selected{background:var(--soft)}
 .chart-pane-title{font-size:11px;color:#a8b5c7;padding:7px 3px 3px}
 .chart-plot{width:100%;height:420px}.chart-volume{height:105px}.chart-indicator{height:175px}
 .chart-foot{color:#78889d;font-size:10px;line-height:1.5;margin-top:9px}.chart-footer-link{color:#9fc6e8}
+.alert-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.alert-row select{border:1px solid var(--line);border-radius:7px;padding:7px;background:#fff;color:var(--ink)}.alert-list{display:grid;gap:6px}.alert-entry{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #edf0f2;font-size:12px}
 @media(max-width:800px){.action-grid{grid-template-columns:1fr}.priority-list{grid-template-columns:1fr}.chart-plot{height:330px}}
 \n@media(max-width:800px){.wrap{padding:14px}.cards{grid-template-columns:repeat(2,1fr)}.detailgrid{grid-template-columns:repeat(2,1fr)}.meta{text-align:left}}
 @media print{body{background:#fff}.toolbar{display:none}.wrap{padding:0}}
@@ -283,6 +284,14 @@ tbody tr{cursor:pointer}tbody tr:hover,tbody tr.selected{background:var(--soft)}
 <section class="action-panel"><h2>What's changed since last publish?</h2><div class="change-list" id="changeList"></div></section>
 </div>
 <section class="action-panel" style="margin-bottom:12px"><h2>Sector strength</h2><div class="tablewrap"><table class="sector-table"><thead><tr><th style="text-align:left">Sector</th><th>Stocks</th><th>Avg score</th><th>Above EMA50</th><th>Breakouts</th><th>Strong RS</th></tr></thead><tbody id="sectorRows"></tbody></table></div></section>
+
+<section class="action-panel" style="margin-bottom:12px">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+    <h2>My alerts</h2><button class="btn" id="enableNotifications" type="button">Enable browser notifications</button>
+  </div>
+  <div class="alert-list" id="alertsList"></div>
+  <p class="muted">Alerts are evaluated when this dashboard is open or refreshed; no background push service is used.</p>
+</section>
 <div class="toolbar">
 <input id="search" type="search" placeholder="Search ticker or company"><label class="chart-check" style="color:#495865"><input id="watchlistOnly" type="checkbox"> Watchlist only</label>
 <select id="setup"><option value="">All setups</option><option>Breakout</option><option>Trend pullback</option><option>Momentum continuation</option><option>Watch</option></select>
@@ -295,7 +304,7 @@ tbody tr{cursor:pointer}tbody tr:hover,tbody tr.selected{background:var(--soft)}
 </div>
 <section class="section"><div class="section-head"><h2>Ranked candidates</h2><span id="resultCount" class="count">—</span></div>
 <div class="tablewrap"><table><thead><tr><th>Star</th><th>Symbol</th><th>Market cap ₹Cr</th><th>Setup</th><th>Score</th><th>Close</th><th>RSI 14</th><th>ADX 14</th><th>Volume ×</th><th>Avg traded ₹Cr</th><th>RS 63d</th><th>EMA20 dist.</th><th>ATR stop</th></tr></thead><tbody id="rows"></tbody></table></div><div class="pager"><label class="muted" for="pageSize">Rows</label><select id="pageSize" aria-label="Rows per page"><option>25</option><option selected>50</option><option>100</option></select><span id="pageLabel" class="count">Page 1 of 1</span><button class="btn" id="prevPage" type="button">Previous</button><button class="btn" id="nextPage" type="button">Next</button></div></section>
-<section class="card detail" id="detail"><div class="section-head" style="padding:0 0 12px;border:0"><h2 id="detailTitle">Candidate details</h2><span class="count" id="detailDate"></span></div><div id="detailGrid" class="detailgrid"></div></section>
+<section class="card detail" id="detail"><div class="section-head" style="padding:0 0 12px;border:0"><h2 id="detailTitle">Candidate details</h2><span class="count" id="detailDate"></span></div><div id="detailGrid" class="detailgrid"></div><div class="alert-row"><label for="alertRule"><b>Alert for this stock</b></label><select id="alertRule"><option value="">Choose alert rule</option><option value="score8">Technical score reaches 8+</option><option value="breakout">Breakout setup appears</option><option value="top15">Ranked in top 15</option><option value="adx25">ADX ≥ 25 and +DI above −DI</option><option value="below50">Price falls below EMA50</option></select><button class="btn" id="saveAlert" type="button">Save alert</button><button class="btn" id="removeAlert" type="button">Remove alert</button><span class="muted" id="alertState">Alerts are saved in this browser.</span></div></section>
 <section class="chart-panel" id="chartPanel" hidden>
   <div class="chart-top"><div><div class="chart-symbol" id="chartSymbol">Select a stock</div><div class="chart-status" id="chartStatus">Choose a stock from the table to load its chart.</div></div><div class="chart-status" id="chartDate"></div></div>
   <div class="chart-status" id="chartOhlc" style="margin-top:8px"></div>
