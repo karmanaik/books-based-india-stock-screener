@@ -122,40 +122,69 @@ def _build_changes(
     previous_snapshot: dict[str, Any] | None,
 ) -> list[dict[str, Any]]:
     previous_rows = (previous_snapshot or {}).get("ranked") or []
-    old_rank = {row.get("symbol"): i + 1 for i, row in enumerate(previous_rows)}
     old_by_symbol = {row.get("symbol"): row for row in previous_rows}
+    previous_has_priority = any("priority_status" in row for row in previous_rows)
     changes: list[dict[str, Any]] = []
     for rank, row in enumerate(rows, start=1):
         symbol = row.get("symbol")
         old = old_by_symbol.get(symbol)
+        current_priority_rank = row.get("priority_rank")
         if old is None:
-            changes.append({
-                "symbol": symbol, "name": row.get("name"), "rank": rank,
-                "type": "Newly tracked", "detail": "First appearance in the published comparison snapshot",
-                "score_change": None, "rank_change": None,
-            })
+            if row.get("priority_status") == "Priority":
+                changes.append({
+                    "symbol": symbol, "name": row.get("name"), "rank": rank,
+                    "type": "New priority candidate",
+                    "detail": f"Newly tracked and entered priority band · {row.get('priority_score', 0)}/100",
+                    "score_change": None, "rank_change": None,
+                })
             continue
+
         score_change = int(row.get("score", 0)) - int(old.get("score", 0))
-        prior_rank = old_rank.get(symbol)
-        rank_change = prior_rank - rank if prior_rank is not None else None
         setup_changed = row.get("setup") != old.get("setup")
-        if score_change == 0 and not setup_changed and (rank_change is None or abs(rank_change) < 5):
-            continue
-        if setup_changed:
+        old_status = old.get("priority_status")
+        new_status = row.get("priority_status")
+        priority_changed = previous_has_priority and old_status != new_status
+        prior_rank = old.get("priority_rank") if previous_has_priority else None
+        rank_change = (
+            int(prior_rank) - int(current_priority_rank)
+            if prior_rank is not None and current_priority_rank is not None
+            and old_status == "Priority" and new_status == "Priority"
+            else None
+        )
+
+        if priority_changed:
+            if new_status == "Priority":
+                kind = "Entered priority band"
+                detail = f"Priority score {row.get('priority_score')} · book score {row.get('score')}/10"
+            elif old_status == "Priority":
+                kind = "Left priority band"
+                detail = f"Priority score {old.get('priority_score')} → {row.get('priority_score')} · now {new_status}"
+            else:
+                kind = "Priority band changed"
+                detail = f"{old_status} → {new_status}"
+        elif setup_changed:
             kind = "Setup changed"
             detail = f"{old.get('setup', 'Unknown')} → {row.get('setup', 'Unknown')}"
         elif score_change:
             kind = "Score improved" if score_change > 0 else "Score weakened"
-            detail = f"Score {old.get('score')} → {row.get('score')}"
+            detail = f"Book score {old.get('score')} → {row.get('score')}"
+        elif rank_change is not None and abs(rank_change) >= 5:
+            kind = "Priority rank moved"
+            detail = f"Priority rank {prior_rank} → {current_priority_rank}"
         else:
-            kind = "Rank moved"
-            detail = f"Rank {prior_rank} → {rank}"
+            continue
+
         changes.append({
             "symbol": symbol, "name": row.get("name"), "rank": rank,
             "type": kind, "detail": detail,
             "score_change": score_change, "rank_change": rank_change,
         })
-    order = {"Setup changed": 0, "Score improved": 1, "Newly tracked": 2, "Score weakened": 3, "Rank moved": 4}
+    order = {
+        "Entered priority band": 0, "New priority candidate": 1,
+        "Left priority band": 2, "Priority band changed": 3,
+        "Setup changed": 4, "Score improved": 5,
+        "Score weakened": 6, "Priority rank moved": 7,
+    }
     changes.sort(key=lambda x: (order.get(x["type"], 9), -(x.get("score_change") or 0), x["rank"]))
     return changes[:80]
 
@@ -362,7 +391,16 @@ $("priorityList").addEventListener("click",event=>{const b=event.target.closest(
 
 const alertKey="booksScreenerAlertsV1";
 let selectedSymbol=null;
-function getAlertRules(){try{return JSON.parse(localStorage.getItem(alertKey)||"{}")}catch(_){return {}}}
+function getAlertRules(){
+ try{
+   const rules=JSON.parse(localStorage.getItem(alertKey)||"{}");
+   const migrated={};
+   for(const [symbol,rule] of Object.entries(rules)){
+     migrated[symbol]=({score8:"priority",adx25:"weakness",below50:"weakness"})[rule]||rule;
+   }
+   return migrated;
+ }catch(_){return {}}
+}
 function setAlertRules(value){localStorage.setItem(alertKey,JSON.stringify(value))}
 function alertLabel(rule){
  const labels={priority:"Priority score ≥ 82",top15:"Top-15 priority shortlist",breakout:"Qualified breakout with volume",pullback:"Qualified trend pullback",weakness:"Trend deterioration"};
@@ -379,21 +417,25 @@ function alertTriggered(row,rule){
  return false;
 }
 function renderAlerts(){
- const rules=getAlertRules(),entries=Object.entries(rules),matches=[];
- for(const item of entries){const row=rows.find(x=>x.symbol===item[0]);if(alertTriggered(row,item[1]))matches.push({symbol:item[0],rule:item[1]});}
+ const rules=getAlertRules(),entries=Object.entries(rules),activeState={},matches=[];
+ let priorState={};
+ try{priorState=JSON.parse(localStorage.getItem("booksScreenerAlertStateV1")||"{}")}catch(_){}
+ for(const item of entries){
+   const row=rows.find(x=>x.symbol===item[0]),active=alertTriggered(row,item[1]);
+   const id=item[0]+":"+item[1];
+   activeState[id]=active;
+   if(active)matches.push({symbol:item[0],rule:item[1],id});
+ }
  $("alertsList").innerHTML=entries.length?entries.map(item=>{
    const active=matches.some(x=>x.symbol===item[0]);
    return '<div class="alert-entry"><span><b>'+esc(item[0])+'</b> · '+esc(alertLabel(item[1]))+'</span><span class="badge '+(active?'green':'')+'">'+(active?'Triggered':'Watching')+'</span></div>';
  }).join(""):'<div class="muted">No alerts set. Open a stock and choose an alert rule.</div>';
- if(typeof Notification!=="undefined"&&Notification.permission==="granted"&&matches.length){
-   const run=String(meta.run_datetime_ist||meta.market_data_date||"latest"),key="booksScreenerFired:"+run;
-   let fired=[];try{fired=JSON.parse(localStorage.getItem(key)||"[]")}catch(_){}
+ if(typeof Notification!=="undefined"&&Notification.permission==="granted"){
    for(const match of matches){
-     const id=match.symbol+":"+match.rule;
-     if(!fired.includes(id)){new Notification("Stock screener alert · "+match.symbol,{body:alertLabel(match.rule)});fired.push(id);}
+     if(!priorState[match.id])new Notification("Stock screener alert · "+match.symbol,{body:alertLabel(match.rule)});
    }
-   localStorage.setItem(key,JSON.stringify(fired));
  }
+ localStorage.setItem("booksScreenerAlertStateV1",JSON.stringify(activeState));
 }
 
 function render(){
