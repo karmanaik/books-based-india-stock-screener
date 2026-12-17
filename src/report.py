@@ -406,7 +406,8 @@ function render(){
 }
 $('rows').addEventListener('click',event=>{const star=event.target.closest('[data-watch]');if(star){event.stopPropagation();toggleWatch(star.dataset.watch);return}const tr=event.target.closest('tr[data-symbol]');if(tr){showDetail(tr.dataset.symbol);window.StockChartPanel?.load(tr.dataset.symbol)}});
 function showDetail(symbol){
- const r=rows.find(x=>x.symbol===symbol);if(!r)return;\n selectedSymbol=symbol;$('alertRule').value=getAlertRules()[symbol]||'';$('alertState').textContent=getAlertRules()[symbol]?'Alert saved in this browser.':'No alert saved for this stock.';
+ const r=rows.find(x=>x.symbol===symbol);if(!r)return;
+ selectedSymbol=symbol;$('alertRule').value=getAlertRules()[symbol]||'';$('alertState').textContent=getAlertRules()[symbol]?'Alert saved in this browser.':'No alert saved for this stock.';
  $('detail').classList.add('show');$('detailTitle').textContent=`${r.symbol} · ${r.name||''}`;$('detailDate').textContent=`As of ${r.date||'—'}`;
  const b=r.score_breakdown||{},items=[
  ['Market cap',`₹${fmt(r.market_cap_crore,0)} Cr`],['Trend score',`${fmt(b.trend,0)} / 3`],['Momentum score',`${fmt(b.momentum,0)} / 2`],['Participation score',`${fmt(b.participation,0)} / 2`],
