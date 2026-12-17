@@ -68,7 +68,9 @@ jobs:
           cp outputs/latest.json outputs/latest_ranked.csv outputs/latest_candidates.csv outputs/universe_audit.csv outputs/latest_run_metadata.json outputs/chart_manifest.json site/
           cp -R outputs/chart_data/. site/chart_data/
           cp web/chart-app.js site/assets/chart-app.js
-          cp node_modules/lightweight-charts/dist/lightweight-charts.standalone.production.js site/assets/\n          cp node_modules/lightweight-charts/LICENSE site/assets/LIGHTWEIGHT_CHARTS_LICENSE.txt\n          if [ -f node_modules/lightweight-charts/NOTICE ]; then cp node_modules/lightweight-charts/NOTICE site/assets/LIGHTWEIGHT_CHARTS_NOTICE.txt; fi
+          cp node_modules/lightweight-charts/dist/lightweight-charts.standalone.production.js site/assets/
+          cp node_modules/lightweight-charts/LICENSE site/assets/LIGHTWEIGHT_CHARTS_LICENSE.txt
+          if [ -f node_modules/lightweight-charts/NOTICE ]; then cp node_modules/lightweight-charts/NOTICE site/assets/LIGHTWEIGHT_CHARTS_NOTICE.txt; fi
           cat > site/README.txt <<'EOF'
           Books-based India Stock Screener
           Python processing runs in GitHub Actions. This site contains the latest
