@@ -70,6 +70,8 @@ def yahoo_nse_universe(cfg: dict[str, Any]) -> tuple[list[dict[str, Any]], list[
                 "currency": currency,
                 "exchange": quote.get("exchange") or ucfg.get("exchange", "NSI"),
                 "source": "Yahoo Finance screener",
+                "sector": quote.get("sectorDisp") or quote.get("sector") or quote.get("sectorName"),
+                "industry": quote.get("industryDisp") or quote.get("industry") or quote.get("industryName"),
             }
 
             if not symbol.endswith(".NS"):
