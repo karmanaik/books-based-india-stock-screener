@@ -62,7 +62,7 @@ jobs:
           shell = Path("web/app-shell.js").read_text()
           css = Path("web/app-shell.css").read_text()
           workflow = Path(".github/workflows/daily-screen.yml").read_text()
-          required = ["Overview", "Stocks", "Filters", "Charts", "More", "app-shell-back"]
+          required = ["Overview", "Stocks", "Filters", "Charts", "More", "app-shell-back", "app-shell-mobile-home", "event.key==='Escape'"]
           missing = [item for item in required if item not in shell]
           if missing:
               raise SystemExit(f"Missing navigation capabilities: {missing}")
@@ -72,5 +72,11 @@ jobs:
           for asset in ["web/app-shell.css", "web/app-shell.js"]:
               if asset not in workflow:
                   raise SystemExit(f"Pages build does not copy {asset}")
+          if r"replace(/\\s+/g" not in shell:
+              raise SystemExit("Section labels must normalize whitespace with the correct regex")
+          if "document.addEventListener('click'" not in shell:
+              raise SystemExit("Mobile More menu must close after outside taps")
+          if "canvas{max-width:100%}" not in workflow or "canvas,video{max-width:100%;height:auto}" in workflow:
+              raise SystemExit("Responsive rules must not force chart canvas height:auto")
           print("Responsive shell integration checks passed.")
           PY
