@@ -197,6 +197,17 @@ jobs:
           button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8acbd5;outline-offset:2px}
           @media(max-width:800px){.card,.metric-card,.stat-card,.panel,.action-panel,.section,.dashboard-card,.chart-card{border-radius:12px}.grid,.cards,.metrics,.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
           @media(max-width:480px){.grid,.cards,.metrics,.metric-grid{gap:8px}.card,.metric-card,.stat-card{padding:11px}}
+          /* Fundamental workspace: retain its native tab model while improving hierarchy. */
+          #view-dashboard,#view-screener,#view-sectors,#view-watchlist{min-width:0}
+          .nav-btn{border-radius:10px!important;font-weight:700!important;transition:background .15s ease,border-color .15s ease,color .15s ease}
+          .nav-btn:focus-visible{outline:3px solid #8acbd5!important;outline-offset:2px}
+          #view-dashboard>*,#view-screener>*,#view-sectors>*,#view-watchlist>*{min-width:0}
+          #view-dashboard .card,#view-dashboard .panel,#view-screener .card,#view-sectors .card,#view-watchlist .card{border:1px solid var(--workspace-line)}
+          #view-screener input,#view-screener select,#view-screener button{border-radius:9px}
+          #view-screener input:focus,#view-screener select:focus{border-color:#4d9bb0;box-shadow:0 0 0 3px #dceff3}
+          #view-screener table,#view-sectors table,#view-watchlist table{font-variant-numeric:tabular-nums}
+          @media(max-width:800px){.nav-btn{flex:0 0 auto;min-height:42px;padding:9px 12px!important}#view-dashboard .grid,#view-dashboard .cards,#view-dashboard .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+          @media(max-width:480px){#view-dashboard .grid,#view-dashboard .cards,#view-dashboard .metrics{gap:8px}#view-screener .filters>*{min-width:0;max-width:100%}}
           @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
           """
           for page in (Path("site/technical/index.html"), Path("site/fundamental/index.html")):
