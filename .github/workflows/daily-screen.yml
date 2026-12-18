@@ -120,6 +120,7 @@ jobs:
           cp outputs/latest.json outputs/latest_ranked.csv outputs/latest_candidates.csv outputs/universe_audit.csv outputs/latest_run_metadata.json outputs/chart_manifest.json site/technical/
           cp -R outputs/chart_data/. site/technical/chart_data/
           cp web/chart-app.js site/technical/assets/chart-app.js
+          cp web/app-shell.css web/app-shell.js site/technical/assets/
           cp node_modules/lightweight-charts/dist/lightweight-charts.standalone.production.js site/technical/assets/
           cp node_modules/lightweight-charts/LICENSE site/technical/assets/LIGHTWEIGHT_CHARTS_LICENSE.txt
           if [ -f node_modules/lightweight-charts/NOTICE ]; then cp node_modules/lightweight-charts/NOTICE site/technical/assets/LIGHTWEIGHT_CHARTS_NOTICE.txt; fi
@@ -137,6 +138,8 @@ jobs:
           PY
 
           cat fundamental/payload/index.html.xz.b64.part-* | base64 -d | xz -dc > site/fundamental/index.html
+          mkdir -p site/fundamental/assets
+          cp web/app-shell.css web/app-shell.js site/fundamental/assets/
           cat fundamental/payload/METHODOLOGY.md.xz.b64.part-* | base64 -d | xz -dc > site/fundamental/METHODOLOGY.md
           # Make both independently maintained dashboards responsive and navigable.
           python - <<'PY'
@@ -145,7 +148,7 @@ jobs:
           responsive = """
           *,*::before,*::after{box-sizing:border-box}
           html,body{max-width:100%;overflow-x:hidden}
-          img,svg,canvas,video{max-width:100%;height:auto}
+          img,video{max-width:100%;height:auto}svg{max-width:100%}canvas{max-width:100%}
           input,select,textarea,button{max-width:100%;font:inherit}
           .tablewrap,.table-wrap,.table-container,.table-responsive,.table-scroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
           @media(max-width:800px){
@@ -181,17 +184,50 @@ jobs:
             h1{scroll-margin-top:72px}
           }
           """
+          visual_system = """
+          :root{--workspace-bg:#f3f6f8;--workspace-ink:#172632;--workspace-line:#dfe7ec;--workspace-accent:#146b83}
+          body{background:var(--workspace-bg);color:var(--workspace-ink)}
+          .wrap,.container,.workspace,main{min-width:0}
+          .card,.metric-card,.stat-card,.panel,.action-panel,.section,.dashboard-card,.chart-card{border-radius:14px;box-shadow:0 4px 18px #1732470b}
+          .card,.metric-card,.stat-card{border-color:var(--workspace-line)}
+          table{border-collapse:separate;border-spacing:0}
+          th{position:sticky;top:0;z-index:2;background:#f5f8fa}
+          tbody tr:nth-child(even){background:#f8fafb}
+          button,a,input,select{ -webkit-tap-highlight-color:transparent }
+          button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8acbd5;outline-offset:2px}
+          @media(max-width:800px){.card,.metric-card,.stat-card,.panel,.action-panel,.section,.dashboard-card,.chart-card{border-radius:12px}.grid,.cards,.metrics,.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+          @media(max-width:480px){.grid,.cards,.metrics,.metric-grid{gap:8px}.card,.metric-card,.stat-card{padding:11px}}
+          /* Fundamental workspace: retain its native tab model while improving hierarchy. */
+          #view-dashboard,#view-screener,#view-sectors,#view-watchlist{min-width:0}
+          .nav-btn{border-radius:10px!important;font-weight:700!important;transition:background .15s ease,border-color .15s ease,color .15s ease}
+          .nav-btn:focus-visible{outline:3px solid #8acbd5!important;outline-offset:2px}
+          #view-dashboard>*,#view-screener>*,#view-sectors>*,#view-watchlist>*{min-width:0}
+          #view-dashboard .card,#view-dashboard .panel,#view-screener .card,#view-sectors .card,#view-watchlist .card{border:1px solid var(--workspace-line)}
+          #view-screener input,#view-screener select,#view-screener button{border-radius:9px}
+          #view-screener input:focus,#view-screener select:focus{border-color:#4d9bb0;box-shadow:0 0 0 3px #dceff3}
+          #view-screener table,#view-sectors table,#view-watchlist table{font-variant-numeric:tabular-nums}
+          @media(max-width:800px){.nav-btn{flex:0 0 auto;min-height:42px;padding:9px 12px!important}#view-dashboard .grid,#view-dashboard .cards,#view-dashboard .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+          @media(max-width:480px){#view-dashboard .grid,#view-dashboard .cards,#view-dashboard .metrics{gap:8px}#view-screener .filters>*{min-width:0;max-width:100%}}
+          @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+          """
           for page in (Path("site/technical/index.html"), Path("site/fundamental/index.html")):
               html = page.read_text(encoding="utf-8")
               if "</head>" not in html.lower():
                   raise SystemExit(f"Missing head element in {page}")
-              html, count = re.subn(r"</head>", "<style>" + responsive + nav_css + "</style></head>", html, count=1, flags=re.I)
+              html, count = re.subn(r"</head>", "<style>" + responsive + nav_css + visual_system + "</style></head>", html, count=1, flags=re.I)
               if count != 1:
                   raise SystemExit(f"Could not add responsive rules to {page}")
-              link = '<a class="screener-home-link" href="../">← Screener selection</a>'
-              html, count = re.subn(r"(<body[^>]*>)", lambda m: m.group(1) + link, html, count=1, flags=re.I)
+              # Remove earlier fixed/inline back buttons; the rebuilt shell owns navigation.
+              html = re.sub(r'<a[^>]+href="../"[^>]*>.*?Screener selection.*?</a>', "", html, count=1, flags=re.I | re.S)
+              # Both workspaces load the shell from their own assets directory.
+              css_link = '<link rel="stylesheet" href="assets/app-shell.css">'
+              html, count = re.subn(r"</head>", css_link + "</head>", html, count=1, flags=re.I)
               if count != 1:
-                  raise SystemExit(f"Could not add home link to {page}")
+                  raise SystemExit(f"Could not attach rebuilt navigation styles to {page}")
+              script = '<script src="assets/app-shell.js" defer></script>'
+              html, count = re.subn(r"</body>", script + "</body>", html, count=1, flags=re.I)
+              if count != 1:
+                  raise SystemExit(f"Could not attach rebuilt navigation to {page}")
               page.write_text(html, encoding="utf-8")
           PY
           if [ -d docs/fundamental/data ]; then cp -R docs/fundamental/data/. site/fundamental/data/; fi

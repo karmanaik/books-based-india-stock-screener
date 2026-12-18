@@ -1,0 +1,180 @@
+name: Screener UI rebuild validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "web/**"
+      - "src/**"
+      - "fundamental/**"
+      - ".github/workflows/**"
+      - "tests/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Validate JavaScript syntax
+        run: |
+          node --check web/app-shell.js
+          node --check web/chart-app.js
+          node --check web/service-worker.js
+
+      - name: Run technical screener tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Validate Python modules
+        run: python -m compileall -q src fundamental
+
+      - name: Validate fundamental UI payload
+        run: |
+          cat fundamental/payload/index.html.xz.b64.part-* | base64 -d | xz -t
+          cat fundamental/payload/METHODOLOGY.md.xz.b64.part-* | base64 -d | xz -t
+          python - <<'PY'
+          import base64
+          import lzma
+          import re
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class DashboardAudit(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.title_depth = 0
+                  self.title = []
+                  self.headings = 0
+                  self.body = False
+                  self.controls = 0
+                  self.scripts = 0
+                  self.heading_depth = 0
+                  self.heading_text = []
+                  self.heading_labels = []
+                  self.stack = []
+                  self.heading_context = []
+                  self.control_contexts = []
+                  self.control_text = []
+
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if tag == "title":
+                      self.title_depth += 1
+                  elif tag in {"h1", "h2"}:
+                      self.headings += 1
+                      self.heading_depth += 1
+                      self.heading_text.append([])
+                      context = " > ".join(f"{t}#{a.get('id','')}." + ".".join(a.get('class','').split()) for t, a in self.stack[-3:])
+                      self.heading_context.append(context)
+                  if tag not in {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}:
+                      self.stack.append((tag, attrs))
+                  if tag == "body":
+                      self.body = True
+                  if tag in {"input", "select", "button", "textarea"}:
+                      self.controls += 1
+                      context = " > ".join(f"{t}#{a.get('id','')}." + ".".join(a.get('class','').split()) for t, a in self.stack[-4:])
+                      self.control_contexts.append((tag, attrs.get("id", ""), attrs.get("type", ""), attrs.get("placeholder", ""), attrs.get("aria-label", ""), attrs.get("class", ""), context, attrs.get("data-view", ""), attrs.get("onclick", "")))
+                  if tag == "script":
+                      self.scripts += 1
+
+              def handle_endtag(self, tag):
+                  if tag == "title" and self.title_depth:
+                      self.title_depth -= 1
+                  elif tag in {"h1", "h2"} and self.heading_depth:
+                      label = " ".join(" ".join(self.heading_text.pop()).split())
+                      if label:
+                          self.heading_labels.append(label)
+                          print(f"HEADING_CONTEXT: {label} :: {self.heading_context.pop()}")
+                      self.heading_depth -= 1
+                  for i in range(len(self.stack) - 1, -1, -1):
+                      if self.stack[i][0] == tag:
+                          del self.stack[i:]
+                          break
+
+              def handle_data(self, data):
+                  if self.title_depth:
+                      self.title.append(data)
+                  if self.heading_depth and self.heading_text:
+                      self.heading_text[-1].append(data)
+
+          parts = sorted(Path("fundamental/payload").glob("index.html.xz.b64.part-*"))
+          encoded = "".join(p.read_text(encoding="ascii").strip() for p in parts)
+          html = lzma.decompress(base64.b64decode(encoded, validate=True)).decode("utf-8")
+          audit = DashboardAudit()
+          audit.feed(html)
+          title = " ".join(" ".join(audit.title).split())
+          if not title or not audit.body or audit.headings < 2:
+              raise SystemExit("Fundamental dashboard is missing its document title, body, or section headings")
+          if audit.controls < 3 or audit.scripts < 1:
+              raise SystemExit("Fundamental dashboard appears to be missing core interactive controls or scripts")
+          if re.search(r"__DATA__|TODO|FIXME", html, re.I):
+              raise SystemExit("Fundamental dashboard contains an unresolved build placeholder")
+          print(f"Fundamental dashboard structure passed: {title}; {audit.headings} headings, {audit.controls} controls, {audit.scripts} scripts.")
+          print("Fundamental dashboard headings: " + " | ".join(audit.heading_labels))
+          for control in audit.control_contexts:
+              print("CONTROL_CONTEXT: " + " :: ".join(control))
+          PY
+
+      - name: Validate shell integration and feature anchors
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          shell = Path("web/app-shell.js").read_text()
+          css = Path("web/app-shell.css").read_text()
+          workflow = Path(".github/workflows/daily-screen.yml").read_text()
+          required = ["Overview", "Stocks", "Filters", "Charts", "More", "app-shell-back", "app-shell-mobile-home", "event.key==='Escape'"]
+          missing = [item for item in required if item not in shell]
+          if missing:
+              raise SystemExit(f"Missing navigation capabilities: {missing}")
+          for selector in [".app-shell-mobile", ".app-shell-more-panel", ".app-shell-nav"]:
+              if selector not in css:
+                  raise SystemExit(f"Missing responsive navigation style: {selector}")
+          for asset in ["web/app-shell.css", "web/app-shell.js"]:
+              if asset not in workflow:
+                  raise SystemExit(f"Pages build does not copy {asset}")
+          if r"replace(/\s+/g" not in shell:
+              raise SystemExit("Section labels must normalize whitespace with the correct regex")
+          if "document.addEventListener('click'" not in shell:
+              raise SystemExit("Mobile More menu must close after outside taps")
+          if "['Overview',['.top','#view-dashboard']]" not in shell or "['Stocks',['.section h2','#view-dashboard h2']]" not in shell or "['Filters',['.toolbar','.filters','#view-screener']]" not in shell or "['Charts',['.chart-panel','.chart-section']]" not in shell:
+              raise SystemExit("Mobile quick links must target the primary workspace sections on both dashboards")
+          if ".modal-bg,[role=dialog],.modal" not in shell or "target.closest('[id^=\"view-\"].hidden,[id^=\"view-\"][hidden]')" not in shell:
+              raise SystemExit("Navigation must omit modal-only headings and activate hidden workspace sections")
+          if "document.getElementById('view-'+view)" not in shell or "const visibleTarget=document.getElementById(item.id)" not in shell:
+              raise SystemExit("Hidden-tab navigation must scroll to the visible section after tab activation")
+          if "target.classList.contains('hidden')" not in shell or "button.getAttribute('data-view')===view" not in shell or "visibleTarget?.querySelector('#searchInput')" not in shell or "searchInput.focus({preventScroll:true})" not in shell:
+              raise SystemExit("Hidden fundamental screener tab must activate its native tab and focus the search control")
+          if "content.classList.add('app-shell-content')" not in shell or ".app-shell-content .top" not in css or "env(safe-area-inset-bottom)" not in css:
+              raise SystemExit("Dashboard content must receive the responsive visual system and safe-area spacing")
+          if "high-conviction|hot picks" not in shell:
+              raise SystemExit("Fundamental hot-pick sections must be recognized as stock navigation targets")
+          if "assets/app-shell.css" not in workflow or "assets/app-shell.js" not in workflow:
+              raise SystemExit("Both dashboards must load the shared shell from their local assets directory")
+          if "css_link = '<link rel=\"stylesheet\" href=\"../technical/assets/app-shell.css\">'" in workflow:
+              raise SystemExit("Dashboard stylesheet path must remain local to each workspace")
+          if "canvas{max-width:100%}" not in workflow or "canvas,video{max-width:100%;height:auto}" in workflow:
+              raise SystemExit("Responsive rules must not force chart canvas height:auto")
+          print("Responsive shell integration checks passed.")
+          PY

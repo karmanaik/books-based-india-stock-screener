@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "india-equity-screener";
-const CACHE_VERSION = "v3";
+const CACHE_VERSION = "v4";
 const CACHE_NAME = `${CACHE_PREFIX}-${CACHE_VERSION}`;
 const BASE_URL = new URL("./", self.registration.scope);
 const APP_SHELL = [
@@ -12,7 +12,11 @@ const APP_SHELL = [
   new URL("./app-icon-maskable.svg", BASE_URL).href,
   new URL("./app-icon-192.png", BASE_URL).href,
   new URL("./app-icon-512.png", BASE_URL).href,
-  new URL("./app-icon-maskable.png", BASE_URL).href
+  new URL("./app-icon-maskable.png", BASE_URL).href,
+  new URL("./technical/assets/app-shell.css", BASE_URL).href,
+  new URL("./technical/assets/app-shell.js", BASE_URL).href,
+  new URL("./fundamental/assets/app-shell.css", BASE_URL).href,
+  new URL("./fundamental/assets/app-shell.js", BASE_URL).href
 ];
 
 self.addEventListener("install", event => {
