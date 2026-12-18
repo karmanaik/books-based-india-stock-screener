@@ -152,8 +152,10 @@ jobs:
               raise SystemExit("Section labels must normalize whitespace with the correct regex")
           if "document.addEventListener('click'" not in shell:
               raise SystemExit("Mobile More menu must close after outside taps")
-          if "['Overview','.top']" not in shell or "['Stocks','.section h2']" not in shell or "['Filters','.toolbar']" not in shell or "['Charts','.chart-panel']" not in shell:
-              raise SystemExit("Mobile quick links must target the primary workspace sections")
+          if "['Overview',['.top','#view-dashboard']]" not in shell or "['Stocks',['.section h2','#view-dashboard h2']]" not in shell or "['Filters',['.toolbar','.filters']]" not in shell or "['Charts',['.chart-panel','.chart-section']]" not in shell:
+              raise SystemExit("Mobile quick links must target the primary workspace sections on both dashboards")
+          if "high-conviction|hot picks" not in shell:
+              raise SystemExit("Fundamental hot-pick sections must be recognized as stock navigation targets")
           if "assets/app-shell.css" not in workflow or "assets/app-shell.js" not in workflow:
               raise SystemExit("Both dashboards must load the shared shell from their local assets directory")
           if "css_link = '<link rel=\"stylesheet\" href=\"../technical/assets/app-shell.css\">'" in workflow:
