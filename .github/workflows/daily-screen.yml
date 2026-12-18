@@ -138,6 +138,45 @@ jobs:
 
           cat fundamental/payload/index.html.xz.b64.part-* | base64 -d | xz -dc > site/fundamental/index.html
           cat fundamental/payload/METHODOLOGY.md.xz.b64.part-* | base64 -d | xz -dc > site/fundamental/METHODOLOGY.md
+          # Make both independently maintained dashboards responsive and navigable.
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          responsive = """
+          *,*::before,*::after{box-sizing:border-box}
+          html,body{max-width:100%;overflow-x:hidden}
+          img,svg,canvas,video{max-width:100%;height:auto}
+          input,select,textarea,button{max-width:100%;font:inherit}
+          .tablewrap,.table-wrap,.table-container,.table-responsive,.table-scroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+          @media(max-width:800px){
+            body{font-size:14px}
+            main,.wrap,.container,.app,.shell,.workspace{max-width:100%;width:100%}
+            .wrap,.container,.app,.shell,.workspace{padding-left:14px;padding-right:14px}
+            header,.top,.toolbar,.filters,.actions,.section-head{flex-wrap:wrap;gap:8px}
+            input,select,textarea,button{min-height:40px}
+            table{font-size:12px}
+          }
+          @media(max-width:480px){
+            .wrap,.container,.app,.shell,.workspace{padding-left:10px;padding-right:10px}
+            h1{font-size:clamp(24px,7vw,32px)}
+            .toolbar input,.toolbar select,.filters input,.filters select{min-width:0;max-width:100%;width:100%}
+            .tablewrap table,.table-wrap table,.table-container table,.table-responsive table{min-width:680px}
+          }
+          """
+          nav_css = ".screener-home-link{position:fixed;z-index:10000;top:10px;left:12px;padding:8px 12px;border:1px solid #e1e7eb;border-radius:8px;background:#fff;color:#285f78;font:650 12px/1.2 system-ui;text-decoration:none;box-shadow:0 2px 10px #24364c12}.screener-home-link:focus-visible{outline:2px solid #285f78;outline-offset:2px}@media(max-width:480px){.screener-home-link{top:6px;left:6px;padding:7px 9px}}"
+          for page in (Path("site/technical/index.html"), Path("site/fundamental/index.html")):
+              html = page.read_text(encoding="utf-8")
+              if "</head>" not in html.lower():
+                  raise SystemExit(f"Missing head element in {page}")
+              html, count = re.subn(r"</head>", "<style>" + responsive + nav_css + "</style></head>", html, count=1, flags=re.I)
+              if count != 1:
+                  raise SystemExit(f"Could not add responsive rules to {page}")
+              link = '<a class="screener-home-link" href="../">← Screener selection</a>'
+              html, count = re.subn(r"(<body[^>]*>)", lambda m: m.group(1) + link, html, count=1, flags=re.I)
+              if count != 1:
+                  raise SystemExit(f"Could not add home link to {page}")
+              page.write_text(html, encoding="utf-8")
+          PY
           if [ -d docs/fundamental/data ]; then cp -R docs/fundamental/data/. site/fundamental/data/; fi
           cp web/landing.html site/index.html
           cat > site/README.txt <<'EOF'
