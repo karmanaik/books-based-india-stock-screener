@@ -164,6 +164,8 @@ jobs:
               raise SystemExit("Navigation must omit modal-only headings and activate hidden workspace sections")
           if "target.classList.contains('hidden')" not in shell or "button.getAttribute('data-view')===view" not in shell or "target.querySelector('#searchInput')" not in shell:
               raise SystemExit("Hidden fundamental screener tab must activate its native tab and focus the search control")
+          if "content.classList.add('app-shell-content')" not in shell or ".app-shell-content .top" not in css or "env(safe-area-inset-bottom)" not in css:
+              raise SystemExit("Dashboard content must receive the responsive visual system and safe-area spacing")
           if "high-conviction|hot picks" not in shell:
               raise SystemExit("Fundamental hot-pick sections must be recognized as stock navigation targets")
           if "assets/app-shell.css" not in workflow or "assets/app-shell.js" not in workflow:
