@@ -72,6 +72,8 @@ jobs:
                   self.heading_depth = 0
                   self.heading_text = []
                   self.heading_labels = []
+                  self.stack = []
+                  self.heading_context = []
 
               def handle_starttag(self, tag, attrs):
                   attrs = dict(attrs)
@@ -81,6 +83,10 @@ jobs:
                       self.headings += 1
                       self.heading_depth += 1
                       self.heading_text.append([])
+                      context = " > ".join(f"{t}#{a.get('id','')}." + ".".join(a.get('class','').split()) for t, a in self.stack[-3:])
+                      self.heading_context.append(context)
+                  if tag not in {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}:
+                      self.stack.append((tag, attrs))
                   elif tag == "body":
                       self.body = True
                   elif tag in {"input", "select", "button", "textarea"}:
@@ -95,7 +101,12 @@ jobs:
                       label = " ".join(" ".join(self.heading_text.pop()).split())
                       if label:
                           self.heading_labels.append(label)
+                          print(f"HEADING_CONTEXT: {label} :: {self.heading_context.pop()}")
                       self.heading_depth -= 1
+                  for i in range(len(self.stack) - 1, -1, -1):
+                      if self.stack[i][0] == tag:
+                          del self.stack[i:]
+                          break
 
               def handle_data(self, data):
                   if self.title_depth:
