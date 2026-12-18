@@ -74,6 +74,7 @@ jobs:
                   self.heading_labels = []
                   self.stack = []
                   self.heading_context = []
+                  self.control_contexts = []
 
               def handle_starttag(self, tag, attrs):
                   attrs = dict(attrs)
@@ -91,6 +92,8 @@ jobs:
                       self.body = True
                   if tag in {"input", "select", "button", "textarea"}:
                       self.controls += 1
+                      context = " > ".join(f"{t}#{a.get('id','')}." + ".".join(a.get('class','').split()) for t, a in self.stack[-4:])
+                      self.control_contexts.append((tag, attrs.get("id", ""), attrs.get("type", ""), attrs.get("placeholder", ""), attrs.get("aria-label", ""), attrs.get("class", ""), context))
                   if tag == "script":
                       self.scripts += 1
 
@@ -128,6 +131,8 @@ jobs:
               raise SystemExit("Fundamental dashboard contains an unresolved build placeholder")
           print(f"Fundamental dashboard structure passed: {title}; {audit.headings} headings, {audit.controls} controls, {audit.scripts} scripts.")
           print("Fundamental dashboard headings: " + " | ".join(audit.heading_labels))
+          for control in audit.control_contexts:
+              print("CONTROL_CONTEXT: " + " :: ".join(control))
           PY
 
       - name: Validate shell integration and feature anchors
