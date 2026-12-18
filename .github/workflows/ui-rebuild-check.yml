@@ -1,0 +1,76 @@
+name: Screener UI rebuild validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "web/**"
+      - "src/**"
+      - "fundamental/**"
+      - ".github/workflows/**"
+      - "tests/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Validate JavaScript syntax
+        run: |
+          node --check web/app-shell.js
+          node --check web/chart-app.js
+          node --check web/service-worker.js
+
+      - name: Run technical screener tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Validate Python modules
+        run: python -m compileall -q src fundamental
+
+      - name: Validate fundamental UI payload
+        run: |
+          cat fundamental/payload/index.html.xz.b64.part-* | base64 -d | xz -t
+          cat fundamental/payload/METHODOLOGY.md.xz.b64.part-* | base64 -d | xz -t
+
+      - name: Validate shell integration and feature anchors
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          shell = Path("web/app-shell.js").read_text()
+          css = Path("web/app-shell.css").read_text()
+          workflow = Path(".github/workflows/daily-screen.yml").read_text()
+          required = ["Overview", "Stocks", "Filters", "Charts", "More", "app-shell-back"]
+          missing = [item for item in required if item not in shell]
+          if missing:
+              raise SystemExit(f"Missing navigation capabilities: {missing}")
+          for selector in [".app-shell-mobile", ".app-shell-more-panel", ".app-shell-nav"]:
+              if selector not in css:
+                  raise SystemExit(f"Missing responsive navigation style: {selector}")
+          for asset in ["web/app-shell.css", "web/app-shell.js"]:
+              if asset not in workflow:
+                  raise SystemExit(f"Pages build does not copy {asset}")
+          print("Responsive shell integration checks passed.")
+          PY
