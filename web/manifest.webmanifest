@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "India Equity Screener",
+  "short_name": "India Screener",
+  "description": "Independent technical and fundamental research workspaces for Indian equities.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f5f7f8",
+  "theme_color": "#f5f7f8",
+  "categories": ["finance", "business", "productivity"],
+  "icons": [
+    {"src": "./app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+    {"src": "./app-icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable"}
+  ]
+}
