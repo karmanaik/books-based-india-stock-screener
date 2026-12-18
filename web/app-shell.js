@@ -21,6 +21,7 @@ const mobile=document.createElement('nav');mobile.className='app-shell-mobile';m
 for(const item of quick)mobile.append(link(item));
 const remaining=items.filter(x=>!used.has(x.id));
 if(remaining.length){const more=document.createElement('details');more.className='app-shell-more';const summary=document.createElement('summary');summary.textContent='More';more.append(summary);const panel=document.createElement('div');panel.className='app-shell-more-panel';for(const item of remaining){const a=link(item);a.addEventListener('click',()=>more.open=false);panel.append(a);}const home=document.createElement('a');home.href='../';home.textContent='← Screener selection';home.className='app-shell-mobile-home';panel.append(home);more.append(panel);mobile.append(more);}else{const more=document.createElement('details');more.className='app-shell-more';const summary=document.createElement('summary');summary.textContent='More';more.append(summary);const panel=document.createElement('div');panel.className='app-shell-more-panel';const home=document.createElement('a');home.href='../';home.textContent='← Screener selection';home.className='app-shell-mobile-home';panel.append(home);more.append(panel);mobile.append(more);}
+const content=document.querySelector('.wrap')||document.querySelector('main')||document.body;content.classList.add('app-shell-content');
 document.body.append(nav,mobile);
 const moreMenu=mobile.querySelector('.app-shell-more');
 if(moreMenu){
