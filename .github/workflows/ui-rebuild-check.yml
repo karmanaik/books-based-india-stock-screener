@@ -160,7 +160,7 @@ jobs:
               raise SystemExit("Mobile More menu must close after outside taps")
           if "['Overview',['.top','#view-dashboard']]" not in shell or "['Stocks',['.section h2','#view-dashboard h2']]" not in shell or "['Filters',['.toolbar','.filters','#view-screener']]" not in shell or "['Charts',['.chart-panel','.chart-section']]" not in shell:
               raise SystemExit("Mobile quick links must target the primary workspace sections on both dashboards")
-          if ".modal-bg,[role=dialog],.modal" not in shell or "target.closest('section[id^=\"view-\"].hidden')" not in shell:
+          if ".modal-bg,[role=dialog],.modal" not in shell or "target.closest('[id^=\"view-\"].hidden,[id^=\"view-\"][hidden]')" not in shell:
               raise SystemExit("Navigation must omit modal-only headings and activate hidden workspace sections")
           if "document.getElementById('view-'+view)" not in shell or "const visibleTarget=document.getElementById(item.id)" not in shell:
               raise SystemExit("Hidden-tab navigation must scroll to the visible section after tab activation")
