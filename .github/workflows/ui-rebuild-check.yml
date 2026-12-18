@@ -160,6 +160,8 @@ jobs:
               raise SystemExit("Mobile More menu must close after outside taps")
           if "['Overview',['.top','#view-dashboard']]" not in shell or "['Stocks',['.section h2','#view-dashboard h2']]" not in shell or "['Filters',['.toolbar','.filters','#view-screener']]" not in shell or "['Charts',['.chart-panel','.chart-section']]" not in shell:
               raise SystemExit("Mobile quick links must target the primary workspace sections on both dashboards")
+          if ".modal-bg,[role=dialog],.modal" not in shell or "target.closest('section[id^=\"view-\"].hidden')" not in shell:
+              raise SystemExit("Navigation must omit modal-only headings and activate hidden workspace sections")
           if "target.classList.contains('hidden')" not in shell or "button.getAttribute('data-view')===view" not in shell or "target.querySelector('#searchInput')" not in shell:
               raise SystemExit("Hidden fundamental screener tab must activate its native tab and focus the search control")
           if "high-conviction|hot picks" not in shell:
