@@ -21,7 +21,7 @@ const mobile=document.createElement('nav');mobile.className='app-shell-mobile';m
 for(const item of quick)mobile.append(link(item));
 const remaining=items.filter(x=>!used.has(x.id));
 if(remaining.length){const more=document.createElement('details');more.className='app-shell-more';const summary=document.createElement('summary');summary.textContent='More';more.append(summary);const panel=document.createElement('div');panel.className='app-shell-more-panel';for(const item of remaining){const a=link(item);a.addEventListener('click',()=>more.open=false);panel.append(a);}more.append(panel);mobile.append(more);}
-document.body.insertBefore(nav,document.body.firstChild);document.body.append(mobile);
+document.body.append(nav,mobile);
 const links=[...nav.querySelectorAll('a[href^="#"]'),...mobile.querySelectorAll('a[href^="#"]')];
 if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting)for(const a of links){if(a.hash==='#'+entry.target.id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');}},{rootMargin:'-15% 0px -72% 0px'});for(const item of items){const el=document.getElementById(item.id);if(el)observer.observe(el);}}
 })();
