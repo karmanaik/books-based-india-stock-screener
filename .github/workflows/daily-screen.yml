@@ -120,6 +120,7 @@ jobs:
           cp outputs/latest.json outputs/latest_ranked.csv outputs/latest_candidates.csv outputs/universe_audit.csv outputs/latest_run_metadata.json outputs/chart_manifest.json site/technical/
           cp -R outputs/chart_data/. site/technical/chart_data/
           cp web/chart-app.js site/technical/assets/chart-app.js
+          cp web/app-shell.css web/app-shell.js site/technical/assets/
           cp node_modules/lightweight-charts/dist/lightweight-charts.standalone.production.js site/technical/assets/
           cp node_modules/lightweight-charts/LICENSE site/technical/assets/LIGHTWEIGHT_CHARTS_LICENSE.txt
           if [ -f node_modules/lightweight-charts/NOTICE ]; then cp node_modules/lightweight-charts/NOTICE site/technical/assets/LIGHTWEIGHT_CHARTS_NOTICE.txt; fi
@@ -137,6 +138,8 @@ jobs:
           PY
 
           cat fundamental/payload/index.html.xz.b64.part-* | base64 -d | xz -dc > site/fundamental/index.html
+          mkdir -p site/fundamental/assets
+          cp web/app-shell.css web/app-shell.js site/fundamental/assets/
           cat fundamental/payload/METHODOLOGY.md.xz.b64.part-* | base64 -d | xz -dc > site/fundamental/METHODOLOGY.md
           # Make both independently maintained dashboards responsive and navigable.
           python - <<'PY'
@@ -188,10 +191,18 @@ jobs:
               html, count = re.subn(r"</head>", "<style>" + responsive + nav_css + "</style></head>", html, count=1, flags=re.I)
               if count != 1:
                   raise SystemExit(f"Could not add responsive rules to {page}")
-              link = '<a class="screener-home-link" href="../">← Screener selection</a>'
-              html, count = re.subn(r"(<body[^>]*>)", lambda m: m.group(1) + link, html, count=1, flags=re.I)
+              # Remove earlier fixed/inline back buttons; the rebuilt shell owns navigation.
+              html = re.sub(r'<a[^>]+href="../"[^>]*>.*?Screener selection.*?</a>', "", html, count=1, flags=re.I | re.S)
+              css_link = '<link rel="stylesheet" href="../technical/assets/app-shell.css">' if "technical" in str(page) else '<link rel="stylesheet" href="../assets/app-shell.css">'
+              # Shared shell assets are copied to both workspaces below.
+              css_link = '<link rel="stylesheet" href="assets/app-shell.css">'
+              html, count = re.subn(r"</head>", css_link + "</head>", html, count=1, flags=re.I)
               if count != 1:
-                  raise SystemExit(f"Could not add home link to {page}")
+                  raise SystemExit(f"Could not attach rebuilt navigation styles to {page}")
+              script = '<script src="assets/app-shell.js" defer></script>'
+              html, count = re.subn(r"</body>", script + "</body>", html, count=1, flags=re.I)
+              if count != 1:
+                  raise SystemExit(f"Could not attach rebuilt navigation to {page}")
               page.write_text(html, encoding="utf-8")
           PY
           if [ -d docs/fundamental/data ]; then cp -R docs/fundamental/data/. site/fundamental/data/; fi
