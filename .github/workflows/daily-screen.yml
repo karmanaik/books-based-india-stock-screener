@@ -193,8 +193,7 @@ jobs:
                   raise SystemExit(f"Could not add responsive rules to {page}")
               # Remove earlier fixed/inline back buttons; the rebuilt shell owns navigation.
               html = re.sub(r'<a[^>]+href="../"[^>]*>.*?Screener selection.*?</a>', "", html, count=1, flags=re.I | re.S)
-              css_link = '<link rel="stylesheet" href="../technical/assets/app-shell.css">' if "technical" in str(page) else '<link rel="stylesheet" href="../assets/app-shell.css">'
-              # Shared shell assets are copied to both workspaces below.
+              # Both workspaces load the shell from their own assets directory.
               css_link = '<link rel="stylesheet" href="assets/app-shell.css">'
               html, count = re.subn(r"</head>", css_link + "</head>", html, count=1, flags=re.I)
               if count != 1:
