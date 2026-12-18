@@ -184,11 +184,26 @@ jobs:
             h1{scroll-margin-top:72px}
           }
           """
+          visual_system = """
+          :root{--workspace-bg:#f3f6f8;--workspace-ink:#172632;--workspace-line:#dfe7ec;--workspace-accent:#146b83}
+          body{background:var(--workspace-bg);color:var(--workspace-ink)}
+          .wrap,.container,.workspace,main{min-width:0}
+          .card,.metric-card,.stat-card,.panel,.action-panel,.section,.dashboard-card,.chart-card{border-radius:14px;box-shadow:0 4px 18px #1732470b}
+          .card,.metric-card,.stat-card{border-color:var(--workspace-line)}
+          table{border-collapse:separate;border-spacing:0}
+          th{position:sticky;top:0;z-index:2;background:#f5f8fa}
+          tbody tr:nth-child(even){background:#f8fafb}
+          button,a,input,select{ -webkit-tap-highlight-color:transparent }
+          button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8acbd5;outline-offset:2px}
+          @media(max-width:800px){.card,.metric-card,.stat-card,.panel,.action-panel,.section,.dashboard-card,.chart-card{border-radius:12px}.grid,.cards,.metrics,.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+          @media(max-width:480px){.grid,.cards,.metrics,.metric-grid{gap:8px}.card,.metric-card,.stat-card{padding:11px}}
+          @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+          """
           for page in (Path("site/technical/index.html"), Path("site/fundamental/index.html")):
               html = page.read_text(encoding="utf-8")
               if "</head>" not in html.lower():
                   raise SystemExit(f"Missing head element in {page}")
-              html, count = re.subn(r"</head>", "<style>" + responsive + nav_css + "</style></head>", html, count=1, flags=re.I)
+              html, count = re.subn(r"</head>", "<style>" + responsive + nav_css + visual_system + "</style></head>", html, count=1, flags=re.I)
               if count != 1:
                   raise SystemExit(f"Could not add responsive rules to {page}")
               # Remove earlier fixed/inline back buttons; the rebuilt shell owns navigation.
