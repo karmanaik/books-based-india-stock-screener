@@ -47,3 +47,9 @@ html{scroll-behavior:smooth;scroll-padding-top:78px;background:var(--app-bg)}bod
  .app-shell-content .tablewrap table,.app-shell-content .table-wrap table,.app-shell-content .table-container table,.app-shell-content .table-responsive table,.app-shell-content .table-scroll table{min-width:620px}
 }
 @media(prefers-reduced-motion:reduce){.app-shell-content *{scroll-behavior:auto!important}}
+
+/* Keyboard-first entry to the data workspace */
+.app-shell-skip{position:fixed;z-index:13000;top:10px;left:10px;padding:11px 15px;border-radius:9px;background:#102536;color:#fff;font:700 13px/1.2 system-ui,sans-serif;text-decoration:none;box-shadow:0 6px 22px #10253635;transform:translateY(-160%);transition:transform .16s ease}
+.app-shell-skip:focus{transform:translateY(0);outline:3px solid #39b8c4;outline-offset:3px}
+.app-shell-content:focus{outline:none}
+@media(prefers-reduced-motion:reduce){.app-shell-skip{transition:none}}
