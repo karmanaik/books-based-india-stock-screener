@@ -11,7 +11,7 @@ for(const [selector,label] of [['.top','Overview'],['.toolbar','Filters'],['.fil
 if(!items.length)return;
 document.documentElement.dataset.appShellReady='1';
 const classify=s=>{s=s.toLowerCase();if(/overview|dashboard|summary|market snapshot|at a glance/.test(s))return'Overview';if(/shortlist|priority|action centre|action center|top candidates|ranked candidates|ranked stocks|all stocks|universe|stock list|movers|new entrants|score upgrades|forensic alerts|watchlist/.test(s))return'Stocks';if(/filter|screen criteria|search stocks|screen setup/.test(s))return'Filters';if(/chart|sector|performance|distribution|market breadth/.test(s))return'Charts';if(/change tracking|recent changes|daily changes|market snapshot/.test(s))return'Overview';return'More'};
-const groups=['Overview','Stocks','Filters','Charts'],quick=groups.map(g=>items.find(x=>x.label===g)||items.find(x=>classify(x.label)===g)).filter(Boolean),used=new Set(quick.map(x=>x.id));
+const preferred=[['Overview','.top'],['Stocks','.section h2'],['Filters','.toolbar'],['Charts','.chart-panel']],quick=preferred.map(([group,selector])=>{const target=document.querySelector(selector);return (target&&items.find(x=>x.id===target.id))||items.find(x=>x.label===group)||items.find(x=>classify(x.label)===group);}).filter(Boolean),used=new Set(quick.map(x=>x.id));
 const nav=document.createElement('aside');nav.className='app-shell-nav';nav.setAttribute('aria-label','Workspace sections');
 nav.innerHTML='<div class="app-shell-brand">India Equity Research</div><div class="app-shell-navlist"></div><a class="app-shell-back" href="../">← Screener selection</a>';
 const side=nav.querySelector('.app-shell-navlist');
