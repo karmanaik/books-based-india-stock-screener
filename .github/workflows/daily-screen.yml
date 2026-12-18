@@ -179,6 +179,20 @@ jobs:
           PY
           if [ -d docs/fundamental/data ]; then cp -R docs/fundamental/data/. site/fundamental/data/; fi
           cp web/landing.html site/index.html
+          cp web/manifest.webmanifest web/service-worker.js web/app-icon.svg web/app-icon-maskable.svg site/
+          python -m pip install --quiet cairosvg
+          python - <<'PY'
+          from pathlib import Path
+          import cairosvg
+          for source, target, size in [
+              ("web/app-icon.svg", "site/app-icon-192.png", 192),
+              ("web/app-icon.svg", "site/app-icon-512.png", 512),
+              ("web/app-icon-maskable.svg", "site/app-icon-maskable.png", 512),
+          ]:
+              cairosvg.svg2png(url=source, write_to=target, output_width=size, output_height=size)
+              if not Path(target).is_file() or Path(target).stat().st_size < 1000:
+                  raise SystemExit(f"Could not generate valid PWA icon: {target}")
+          PY
           cat > site/README.txt <<'EOF'
           India Equity Research — independent Technical and Fundamental workspaces.
           The two screeners retain separate methodologies, scores, datasets and browser storage.
