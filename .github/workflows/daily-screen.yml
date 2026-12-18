@@ -148,7 +148,7 @@ jobs:
           responsive = """
           *,*::before,*::after{box-sizing:border-box}
           html,body{max-width:100%;overflow-x:hidden}
-          img,svg,canvas,video{max-width:100%;height:auto}
+          img,video{max-width:100%;height:auto}svg{max-width:100%}canvas{max-width:100%}
           input,select,textarea,button{max-width:100%;font:inherit}
           .tablewrap,.table-wrap,.table-container,.table-responsive,.table-scroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
           @media(max-width:800px){
