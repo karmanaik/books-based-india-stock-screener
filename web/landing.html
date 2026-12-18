@@ -1,49 +1,26 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1728">
-<title>India Equity Research | Screener selection</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f7f8"><meta name="description" content="Independent technical and fundamental research workspaces for Indian equities."><title>India Equity Screener | Research workspaces</title>
 <style>
-:root{color-scheme:dark;--bg:#081321;--panel:#101f32;--line:#24364c;--muted:#9eafc2;--text:#f4f7fb;--accent:#80c5d7}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#193653 0%,transparent 58%),var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center;padding:28px}
-main{width:min(100%,980px)}
-.kicker{font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:800;color:var(--accent)}
-h1{font-size:clamp(34px,6vw,56px);line-height:1.04;letter-spacing:-.045em;margin:13px 0}
-.lead{font-size:17px;color:var(--muted);margin:0 0 36px}
-.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-a.card{min-height:260px;display:flex;flex-direction:column;text-decoration:none;color:inherit;background:linear-gradient(150deg,#14283e,#0e1b2b);border:1px solid var(--line);border-radius:18px;padding:25px;transition:transform .18s,border-color .18s,background .18s}
-a.card:hover,a.card:focus-visible{transform:translateY(-3px);border-color:#6eaabb;background:linear-gradient(150deg,#19334b,#10243a);outline:none}
-.num{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--accent)}
-h2{font-size:27px;letter-spacing:-.03em;margin:20px 0 8px}
-.desc{margin:0;color:var(--muted);max-width:38ch}
-.go{margin-top:auto;padding-top:28px;font-weight:750;color:var(--accent)}
-.note{font-size:12px;color:#8294a8;margin-top:24px}
-@media(max-width:640px){body{padding:22px}.options{grid-template-columns:1fr}a.card{min-height:220px}.lead{margin-bottom:25px}}
-</style>
-</head>
-<body>
-<main>
-  <div class="kicker">Independent research workspaces</div>
-  <h1>India Equity Screener</h1>
-  <p class="lead">Choose how you want to evaluate the market.</p>
-  <section class="options" aria-label="Choose a screener">
-    <a class="card" href="./technical/">
-      <span class="num">01 / PRICE &amp; VOLUME</span>
-      <h2>Technical Screener</h2>
-      <p class="desc">Trend, momentum, relative strength, volume participation and price-structure analysis.</p>
-      <span class="go">Open technical screener ↗</span>
-    </a>
-    <a class="card" href="./fundamental/">
-      <span class="num">02 / BUSINESS &amp; VALUE</span>
-      <h2>Fundamental Screener</h2>
-      <p class="desc">Business quality, growth, valuation, financial strength, moat and accounting-risk analysis.</p>
-      <span class="go">Open fundamental screener ↗</span>
-    </a>
-  </section>
-  <p class="note">Separate engines · separate scoring · separate data · separate watchlists.</p>
-</main>
-</body>
-</html>
+:root{color-scheme:light;--bg:#f5f7f8;--paper:#fff;--ink:#1c2932;--muted:#65737e;--line:#e1e7eb;--blue:#285f78;--soft:#edf4f7}*{box-sizing:border-box}
+html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{width:min(100% - 48px,1450px);margin:auto;padding:clamp(20px,3vw,34px) 0 24px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:18px;border-bottom:1px solid var(--line)}.brand{font-size:10px;font-weight:850;letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}.status{font-size:11px;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:6px 10px}
+.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:28px;padding:clamp(34px,5vw,62px) 0 26px}.kicker{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}h1{font-size:clamp(32px,4.3vw,48px);line-height:1.08;letter-spacing:-.045em;margin:8px 0}.lead{max-width:62ch;color:var(--muted);font-size:15px;margin:0}.intro-note{flex:0 0 auto;color:var(--muted);font-size:11px;text-align:right}
+.section-label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}.section-label h2{font-size:14px;margin:0;font-weight:750}.section-label span{font-size:11px;color:var(--muted)}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{display:flex;flex-direction:column;min-height:275px;min-width:0;padding:clamp(18px,2vw,24px);background:var(--paper);border:1px solid var(--line);border-radius:12px;color:inherit;text-decoration:none;box-shadow:0 2px 8px #24364c08;transition:border-color .18s,box-shadow .18s,transform .18s}
+.card:hover,.card:focus-visible{border-color:#8aaebb;box-shadow:0 8px 24px #24364c12;transform:translateY(-2px);outline:none}.card-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.num{font-size:10px;font-weight:850;letter-spacing:.12em;color:var(--blue)}.tag{font-size:10px;font-weight:700;color:#52616c;background:#eef1f3;border-radius:20px;padding:5px 9px}
+h3{font-size:clamp(22px,2.5vw,27px);letter-spacing:-.035em;margin:24px 0 7px}.desc{color:var(--muted);font-size:13px;max-width:55ch;margin:0}.features{display:flex;flex-wrap:wrap;gap:6px;margin-top:17px}.features span{font-size:10px;color:#52616c;background:#f5f7f8;border:1px solid var(--line);border-radius:6px;padding:4px 7px}
+.card-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:22px}.go{font-size:12px;font-weight:750;color:var(--blue)}.arrow{font-size:18px;color:var(--blue)}
+.footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 1px 0;margin-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}a:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+@media(max-width:760px){main{width:min(100% - 28px,1450px);padding:14px 0 20px}.intro{display:block;padding:34px 0 20px}.intro-note{display:none}.options{grid-template-columns:1fr}.card{min-height:230px}.section-label{align-items:flex-start;flex-direction:column;gap:3px}.footer{flex-direction:column;gap:5px}}
+@media(max-width:420px){.status{font-size:10px}.top{align-items:flex-start}.card{padding:17px}.card-top{align-items:flex-start}.tag{white-space:nowrap}h1{font-size:32px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+</style></head><body><main>
+<header class="top"><div class="brand">India Equity Research</div><div class="status">Independent research workspaces</div></header>
+<section class="intro"><div><div class="kicker">NSE equities · Daily market research</div><h1>India Equity Screener</h1><p class="lead">Choose a research workspace to explore the market through price action or business fundamentals. Each screener keeps its own methodology, scoring and saved research.</p></div><div class="intro-note">Technical analysis<br>Fundamental analysis</div></section>
+<div class="section-label"><h2>Select a screener</h2><span>Choose the lens that fits your research question</span></div>
+<section class="options" aria-label="Choose a screener">
+<a class="card" href="./technical/"><div class="card-top"><span class="num">01 / PRICE &amp; VOLUME</span><span class="tag">Technical analysis</span></div><h3>Technical Screener</h3><p class="desc">Identify trend, momentum, relative strength, volume participation and price-structure setups across Indian equities.</p><div class="features"><span>Trend &amp; momentum</span><span>Relative strength</span><span>Breakouts &amp; pullbacks</span></div><div class="card-bottom"><span class="go">Open technical screener</span><span class="arrow" aria-hidden="true">↗</span></div></a>
+<a class="card" href="./fundamental/"><div class="card-top"><span class="num">02 / BUSINESS &amp; VALUE</span><span class="tag">Fundamental analysis</span></div><h3>Fundamental Screener</h3><p class="desc">Assess business quality, growth, valuation, financial strength, competitive moat and accounting risks.</p><div class="features"><span>Quality &amp; growth</span><span>Valuation</span><span>Moat &amp; forensic checks</span></div><div class="card-bottom"><span class="go">Open fundamental screener</span><span class="arrow" aria-hidden="true">↗</span></div></a>
+</section><footer class="footer"><span>Separate engines · separate scores · separate data</span><span>Research tools only · not investment advice</span></footer>
+</main></body></html>
