@@ -4,3 +4,21 @@ html{scroll-behavior:smooth;scroll-padding-top:78px;background:var(--app-bg)}bod
 .app-shell-mobile{position:fixed;z-index:12000;inset:auto 0 0;background:#fff;border-top:1px solid var(--app-line);padding:7px 8px calc(7px + env(safe-area-inset-bottom));display:flex;align-items:stretch;gap:5px;box-shadow:0 -8px 28px #10283812}.app-shell-mobile>a{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;min-height:48px;padding:7px 4px;border-radius:9px;color:#657783;text-decoration:none;font:650 11px/1.2 system-ui;text-align:center}.app-shell-mobile>a[aria-current=location]{background:var(--app-accent-soft);color:var(--app-accent)}.app-shell-more{position:relative;flex:1 1 0;min-width:0}.app-shell-more summary{display:flex;align-items:center;justify-content:center;min-height:48px;padding:7px 4px;border-radius:9px;color:#657783;font:650 11px system-ui;cursor:pointer;list-style:none}.app-shell-more summary::-webkit-details-marker{display:none}.app-shell-more[open] summary{background:var(--app-accent-soft);color:var(--app-accent)}.app-shell-more-panel{position:absolute;right:0;bottom:calc(100% + 10px);width:min(280px,88vw);max-height:min(60vh,440px);overflow:auto;padding:7px;background:#fff;border:1px solid var(--app-line);border-radius:13px;box-shadow:0 12px 36px #10283824}.app-shell-more-panel a{display:block;padding:11px 10px;border-radius:8px;color:var(--app-ink);font:600 12px/1.3 system-ui;text-decoration:none}.app-shell-more-panel a:hover{background:var(--app-accent-soft)}
 .app-shell-nav a:focus-visible,.app-shell-mobile a:focus-visible,.app-shell-more summary:focus-visible,.app-shell-more-panel a:focus-visible{outline:3px solid #39b8c4;outline-offset:2px}
 @media(min-width:900px){body{padding-left:238px;padding-bottom:24px}.app-shell-main{max-width:1600px;margin:0 auto}.app-shell-mobile{display:none}}@media(max-width:899px){.app-shell-nav{display:none!important}}@media(max-width:520px){.app-shell-mobile>a,.app-shell-more summary{font-size:10px;min-height:50px}.app-shell-content{padding-bottom:10px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* Shared dashboard presentation */
+.app-shell-content{width:100%;max-width:1600px;margin-inline:auto;padding:clamp(12px,2vw,28px)}
+.app-shell-content .top{padding:clamp(16px,2.4vw,28px);background:linear-gradient(120deg,#fff 0%,#f1f7f9 100%);border:1px solid var(--app-line);border-radius:18px;box-shadow:0 8px 26px #1732470a}
+.app-shell-content h1{color:#142b3a;letter-spacing:-.045em}
+.app-shell-content .cards{gap:12px}
+.app-shell-content .cards>.card{border-radius:14px;box-shadow:0 4px 16px #17324708;transition:transform .16s ease,box-shadow .16s ease}
+.app-shell-content .cards>.card:hover{transform:translateY(-2px);box-shadow:0 9px 22px #17324712}
+.app-shell-content .action-panel,.app-shell-content .section,.app-shell-content #detail{border-radius:14px;box-shadow:0 4px 18px #17324708}
+.app-shell-content .toolbar{position:relative;top:auto;box-shadow:0 4px 18px #17324708}
+.app-shell-content .toolbar input:focus,.app-shell-content .toolbar select:focus,.app-shell-content button:focus-visible,.app-shell-content select:focus-visible{outline:3px solid #8acbd5;outline-offset:2px}
+.app-shell-content .section-head{background:linear-gradient(90deg,#fff,#f8fbfc)}
+.app-shell-content table tbody tr:nth-child(even){background:#fbfcfd}
+.app-shell-content table tbody tr:hover,.app-shell-content table tbody tr.selected{background:#eaf4f7}
+.app-shell-content .pager{gap:10px}
+.app-shell-content .notice{padding:12px 14px;border:1px solid var(--app-line);border-radius:10px;background:#fff}
+@media(max-width:899px){.app-shell-content{padding:14px 14px calc(92px + env(safe-area-inset-bottom))}}
+@media(max-width:520px){.app-shell-content{padding:10px 10px calc(88px + env(safe-area-inset-bottom))}.app-shell-content .top{padding:15px;border-radius:13px}.app-shell-content .cards>.card{min-width:0}.app-shell-content .action-panel{padding:12px}.app-shell-content .section{border-radius:11px}}
+@media(prefers-reduced-motion:reduce){.app-shell-content .cards>.card{transition:none}.app-shell-content .cards>.card:hover{transform:none}}
