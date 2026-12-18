@@ -69,6 +69,9 @@ jobs:
                   self.body = False
                   self.controls = 0
                   self.scripts = 0
+                  self.heading_depth = 0
+                  self.heading_text = []
+                  self.heading_labels = []
 
               def handle_starttag(self, tag, attrs):
                   attrs = dict(attrs)
@@ -76,6 +79,8 @@ jobs:
                       self.title_depth += 1
                   elif tag in {"h1", "h2"}:
                       self.headings += 1
+                      self.heading_depth += 1
+                      self.heading_text.append([])
                   elif tag == "body":
                       self.body = True
                   elif tag in {"input", "select", "button", "textarea"}:
@@ -86,10 +91,17 @@ jobs:
               def handle_endtag(self, tag):
                   if tag == "title" and self.title_depth:
                       self.title_depth -= 1
+                  elif tag in {"h1", "h2"} and self.heading_depth:
+                      label = " ".join(" ".join(self.heading_text.pop()).split())
+                      if label:
+                          self.heading_labels.append(label)
+                      self.heading_depth -= 1
 
               def handle_data(self, data):
                   if self.title_depth:
                       self.title.append(data)
+                  if self.heading_depth and self.heading_text:
+                      self.heading_text[-1].append(data)
 
           parts = sorted(Path("fundamental/payload").glob("index.html.xz.b64.part-*"))
           encoded = "".join(p.read_text(encoding="ascii").strip() for p in parts)
@@ -104,6 +116,7 @@ jobs:
           if re.search(r"__DATA__|TODO|FIXME", html, re.I):
               raise SystemExit("Fundamental dashboard contains an unresolved build placeholder")
           print(f"Fundamental dashboard structure passed: {title}; {audit.headings} headings, {audit.controls} controls, {audit.scripts} scripts.")
+          print("Fundamental dashboard headings: " + " | ".join(audit.heading_labels))
           PY
 
       - name: Validate shell integration and feature anchors
