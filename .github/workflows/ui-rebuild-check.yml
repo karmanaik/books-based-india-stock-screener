@@ -72,7 +72,7 @@ jobs:
           for asset in ["web/app-shell.css", "web/app-shell.js"]:
               if asset not in workflow:
                   raise SystemExit(f"Pages build does not copy {asset}")
-          if r"replace(/\\s+/g" not in shell:
+          if r"replace(/\s+/g" not in shell:
               raise SystemExit("Section labels must normalize whitespace with the correct regex")
           if "document.addEventListener('click'" not in shell:
               raise SystemExit("Mobile More menu must close after outside taps")
