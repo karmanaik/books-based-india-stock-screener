@@ -87,11 +87,11 @@ jobs:
                       self.heading_context.append(context)
                   if tag not in {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}:
                       self.stack.append((tag, attrs))
-                  elif tag == "body":
+                  if tag == "body":
                       self.body = True
-                  elif tag in {"input", "select", "button", "textarea"}:
+                  if tag in {"input", "select", "button", "textarea"}:
                       self.controls += 1
-                  elif tag == "script":
+                  if tag == "script":
                       self.scripts += 1
 
               def handle_endtag(self, tag):
