@@ -2,7 +2,7 @@
 if(document.documentElement.dataset.appShellReady)return;
 const headings=[...document.querySelectorAll('h1,h2,h3')].filter(h=>!h.closest('.app-shell-nav,.app-shell-mobile')&&(h.textContent||'').trim().length>1);
 const seen=new Set(),items=[];
-for(const h of headings){const label=(h.textContent||'').replace(/\\s+/g,' ').trim(),key=label.toLowerCase();if(seen.has(key))continue;seen.add(key);if(!h.id)h.id='workspace-section-'+items.length;items.push({id:h.id,label});}
+for(const h of headings){const label=(h.textContent||'').replace(/\s+/g,' ').trim(),key=label.toLowerCase();if(seen.has(key))continue;seen.add(key);if(!h.id)h.id='workspace-section-'+items.length;items.push({id:h.id,label});}
 for(const [selector,label] of [['.top','Overview'],['.toolbar','Filters'],['.filters','Filters'],['.chart-panel','Charts'],['.chart-section','Charts'],['.tablewrap','Stocks']]){
  const el=document.querySelector(selector);if(!el||items.some(x=>x.id===el.id))continue;
  if(!el.id)el.id='workspace-'+label.toLowerCase()+'-'+items.length;
