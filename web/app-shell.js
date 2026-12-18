@@ -1,0 +1,16 @@
+(()=>{'use strict';if(document.documentElement.dataset.appShellReady)return;document.documentElement.dataset.appShellReady='1';
+const labels={dashboard:['Overview','⌂'],overview:['Overview','⌂'],shortlist:['Shortlist','★'],priority:['Shortlist','★'],sector:['Sectors','▦'],alert:['Alerts','♢'],ranked:['Stocks','≡'],candidate:['Stocks','≡'],filter:['Filters','⚙'],chart:['Charts','⌁'],method:['Methodology','ⓘ'],portfolio:['Portfolio','▣'],watchlist:['Watchlist','☆'],history:['History','◷'],screen:['Screen','⌕']};
+const headings=[...document.querySelectorAll('h2,h3')].filter(h=>{const t=(h.textContent||'').trim();return t.length>1&&!h.closest('.app-shell-nav,.app-shell-mobile')});
+const seen=new Set(),items=[];
+for(const h of headings){const text=(h.textContent||'').replace(/\s+/g,' ').trim();const key=text.toLowerCase();if(seen.has(key))continue;seen.add(key);let target=h.closest('section,article,[role=region],.action-panel,.section,.card')||h.parentElement;if(!target)continue;if(!target.id)target.id='workspace-'+items.length;const found=Object.entries(labels).find(([k])=>key.includes(k));const label=found?found[1][0]:text.length>17?text.slice(0,16)+'…':text;const icon=found?found[1][1]:'•';items.push({id:target.id,label,icon});}
+if(!items.length)return;
+const nav=document.createElement('aside');nav.className='app-shell-nav';nav.setAttribute('aria-label','Workspace navigation');nav.innerHTML='<div class="app-shell-brand">India Equity Research</div><nav class="app-shell-navlist"></nav><a class="app-shell-back" href="../">← Screener selection</a>';
+const top=document.createElement('div');top.className='app-shell-top';top.innerHTML='<strong>RESEARCH WORKSPACE</strong><span>Independent screener · Navigate sections</span>';
+const list=nav.querySelector('nav');const mobile=document.createElement('nav');mobile.className='app-shell-mobile';mobile.setAttribute('aria-label','Quick navigation');
+for(const item of items){for(const parent of [list,mobile]){const a=document.createElement('a');a.href='#'+item.id;a.textContent=item.label;a.dataset.icon=item.icon;a.addEventListener('click',()=>{document.getElementById(item.id)?.scrollIntoView({behavior:'smooth',block:'start'});});parent.append(a);}}
+const main=document.createElement('div');main.className='app-shell-main';const content=document.createElement('div');content.className='app-shell-content';
+const body=[...document.body.children];for(const el of body){if(el.tagName==='SCRIPT')continue;content.append(el);}
+main.append(top,content);document.body.prepend(nav,main);document.body.append(mobile);
+const links=[...document.querySelectorAll('.app-shell-nav a[href^="#"],.app-shell-mobile a[href^="#"]')];
+if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting){for(const a of links){if(a.getAttribute('href')==='#'+entry.target.id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');}}}},{rootMargin:'-18% 0px -70% 0px'});for(const item of items){const el=document.getElementById(item.id);if(el)observer.observe(el);}}
+})();
