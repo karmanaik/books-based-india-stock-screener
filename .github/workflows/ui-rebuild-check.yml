@@ -164,7 +164,7 @@ jobs:
               raise SystemExit("Navigation must omit modal-only headings and activate hidden workspace sections")
           if "document.getElementById('view-'+view)" not in shell or "const visibleTarget=document.getElementById(item.id)" not in shell:
               raise SystemExit("Hidden-tab navigation must scroll to the visible section after tab activation")
-          if "target.classList.contains('hidden')" not in shell or "button.getAttribute('data-view')===view" not in shell or "target.querySelector('#searchInput')" not in shell:
+          if "target.classList.contains('hidden')" not in shell or "button.getAttribute('data-view')===view" not in shell or "visibleTarget?.querySelector('#searchInput')" not in shell or "searchInput.focus({preventScroll:true})" not in shell:
               raise SystemExit("Hidden fundamental screener tab must activate its native tab and focus the search control")
           if "content.classList.add('app-shell-content')" not in shell or ".app-shell-content .top" not in css or "env(safe-area-inset-bottom)" not in css:
               raise SystemExit("Dashboard content must receive the responsive visual system and safe-area spacing")
