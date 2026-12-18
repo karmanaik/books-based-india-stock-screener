@@ -163,7 +163,24 @@ jobs:
             .tablewrap table,.table-wrap table,.table-container table,.table-responsive table{min-width:680px}
           }
           """
-          nav_css = ".screener-home-link{position:fixed;z-index:10000;top:10px;left:12px;padding:8px 12px;border:1px solid #e1e7eb;border-radius:8px;background:#fff;color:#285f78;font:650 12px/1.2 system-ui;text-decoration:none;box-shadow:0 2px 10px #24364c12}.screener-home-link:focus-visible{outline:2px solid #285f78;outline-offset:2px}@media(max-width:480px){.screener-home-link{top:6px;left:6px;padding:7px 9px}}"
+          nav_css = """
+          .screener-home-link{position:sticky;top:0;z-index:1000;display:inline-flex;align-items:center;gap:7px;width:max-content;max-width:100%;margin:8px 0 12px;padding:10px 14px;border:1px solid #dce4e8;border-radius:12px;background:#fff;color:#285f78;font:700 14px/1.2 system-ui;text-decoration:none;box-shadow:0 3px 12px #24364c12}
+          .screener-home-link:focus-visible{outline:3px solid #16a6bd;outline-offset:2px}
+          nav,[role="tablist"],.tabs,.tab-list,.tab-nav,.nav-tabs,.dashboard-tabs{max-width:100%;min-width:0}
+          [role="tablist"],.tabs,.tab-list,.tab-nav,.nav-tabs,.dashboard-tabs{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+          [role="tab"],.tabs a,.tabs button,.tab-list a,.tab-list button,.tab-nav a,.tab-nav button,.nav-tabs a,.nav-tabs button,.dashboard-tabs a,.dashboard-tabs button{flex:0 0 auto;min-height:42px;white-space:nowrap}
+          @media(max-width:800px){
+            body{padding-top:0}
+            header{min-width:0}
+            [role="tablist"],.tabs,.tab-list,.tab-nav,.nav-tabs,.dashboard-tabs{padding:4px 0 8px}
+            .screener-home-link{margin:8px 0 14px}
+            main,section,article,header,footer{min-width:0}
+          }
+          @media(max-width:480px){
+            .screener-home-link{font-size:13px;padding:9px 12px;border-radius:10px}
+            h1{scroll-margin-top:72px}
+          }
+          """
           for page in (Path("site/technical/index.html"), Path("site/fundamental/index.html")):
               html = page.read_text(encoding="utf-8")
               if "</head>" not in html.lower():
