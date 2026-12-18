@@ -106,7 +106,7 @@ jobs:
           import re
           from pathlib import Path
           source = Path("outputs/latest_dashboard.html").read_text(encoding="utf-8")
-                    scripts = re.findall(r'<script[^>]*>(.*?)</script>', source, flags=re.I | re.S)
+          scripts = re.findall(r'<script[^>]*>(.*?)</script>', source, flags=re.I | re.S)
           if not scripts:
               raise SystemExit("No inline technical dashboard JavaScript found")
           Path("/tmp/dashboard-inline.js").write_text(scripts[-1], encoding="utf-8")
@@ -130,7 +130,7 @@ jobs:
           p = Path("site/technical/index.html")
           s = p.read_text(encoding="utf-8")
           link = '<a href="../" style="position:fixed;z-index:10000;top:10px;left:12px;padding:8px 12px;border-radius:8px;background:#0f172a;color:#fff;font:600 12px/1.2 system-ui;text-decoration:none;box-shadow:0 2px 10px #0002">← Screener selection</a>'
-                    s, count = re.subn(r'(<body[^>]*>)', lambda m: m.group(1) + link, s, count=1, flags=re.I)
+          s, count = re.subn(r'(<body[^>]*>)', lambda m: m.group(1) + link, s, count=1, flags=re.I)
           if count != 1:
               raise SystemExit("Could not add technical dashboard back link")
           p.write_text(s, encoding="utf-8")
