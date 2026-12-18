@@ -140,21 +140,6 @@ jobs:
           cat fundamental/payload/METHODOLOGY.md.xz.b64.part-* | base64 -d | xz -dc > site/fundamental/METHODOLOGY.md
           if [ -d docs/fundamental/data ]; then cp -R docs/fundamental/data/. site/fundamental/data/; fi
           cp web/landing.html site/index.html
-          mkdir -p site/assets
-          cp web/workspace-theme.css site/assets/workspace-theme.css
-          python - <<'PY'
-          from pathlib import Path
-          for page in (Path("site/technical/index.html"), Path("site/fundamental/index.html")):
-              html = page.read_text(encoding="utf-8")
-              link = '<link rel="stylesheet" href="../assets/workspace-theme.css">'
-              if "</head>" not in html.lower():
-                  raise SystemExit(f"Missing head element in {page}")
-              import re
-              html, count = re.subn(r"</head>", link + "</head>", html, count=1, flags=re.I)
-              if count != 1:
-                  raise SystemExit(f"Could not apply shared workspace theme to {page}")
-              page.write_text(html, encoding="utf-8")
-          PY
           cat > site/README.txt <<'EOF'
           India Equity Research — independent Technical and Fundamental workspaces.
           The two screeners retain separate methodologies, scores, datasets and browser storage.
