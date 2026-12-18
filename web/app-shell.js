@@ -1,15 +1,27 @@
-(()=>{'use strict';if(document.documentElement.dataset.appShellReady)return;
+(()=>{'use strict';
+if(document.documentElement.dataset.appShellReady)return;
 const headings=[...document.querySelectorAll('h1,h2,h3')].filter(h=>!h.closest('.app-shell-nav,.app-shell-mobile')&&(h.textContent||'').trim().length>1);
-const seen=new Set(),items=[];for(const h of headings){const label=(h.textContent||'').replace(/\s+/g,' ').trim(),key=label.toLowerCase();if(seen.has(key))continue;seen.add(key);if(!h.id)h.id='workspace-section-'+items.length;items.push({id:h.id,label});}const structural=[['.top','Overview'],['.toolbar','Filters'],['.filters','Filters'],['.chart-panel','Charts'],['.chart-section','Charts'],['.tablewrap','Stocks']];
-for(const [selector,label] of structural){const el=document.querySelector(selector);if(!el||items.some(x=>x.id===el.id))continue;if(!el.id)el.id='workspace-'+label.toLowerCase()+'-'+items.length;items.push({id:el.id,label});}
-if(!items.length)return;document.documentElement.dataset.appShellReady='1';
-const classify=s=>{s=s.toLowerCase();if(/overview|dashboard|summary|market snapshot|at a glance/.test(s))return'Overview';if(/shortlist|priority|top candidates|ranked stocks|all stocks|universe/.test(s))return'Stocks';if(/filter|screen criteria|search stocks/.test(s))return'Filters';if(/chart|sector|performance|distribution/.test(s))return'Charts';return'More'};
+const seen=new Set(),items=[];
+for(const h of headings){const label=(h.textContent||'').replace(/\\s+/g,' ').trim(),key=label.toLowerCase();if(seen.has(key))continue;seen.add(key);if(!h.id)h.id='workspace-section-'+items.length;items.push({id:h.id,label});}
+for(const [selector,label] of [['.top','Overview'],['.toolbar','Filters'],['.filters','Filters'],['.chart-panel','Charts'],['.chart-section','Charts'],['.tablewrap','Stocks']]){
+ const el=document.querySelector(selector);if(!el||items.some(x=>x.id===el.id))continue;
+ if(!el.id)el.id='workspace-'+label.toLowerCase()+'-'+items.length;
+ items.push({id:el.id,label});
+}
+if(!items.length)return;
+document.documentElement.dataset.appShellReady='1';
+const classify=s=>{s=s.toLowerCase();if(/overview|dashboard|summary|market snapshot|at a glance/.test(s))return'Overview';if(/shortlist|priority|top candidates|ranked stocks|all stocks|universe|stock list/.test(s))return'Stocks';if(/filter|screen criteria|search stocks/.test(s))return'Filters';if(/chart|sector|performance|distribution/.test(s))return'Charts';return'More'};
 const groups=['Overview','Stocks','Filters','Charts'],quick=groups.map(g=>items.find(x=>classify(x.label)===g)).filter(Boolean),used=new Set(quick.map(x=>x.id));
-const nav=document.createElement('aside');nav.className='app-shell-nav';nav.setAttribute('aria-label','Workspace sections');nav.innerHTML='<div class="app-shell-brand">India Equity Research</div><div class="app-shell-navlist"></div><a class="app-shell-back" href="../">← Screener selection</a>';
-const side=nav.querySelector('.app-shell-navlist'),main=document.createElement('div'),content=document.createElement('div');main.className='app-shell-main';content.className='app-shell-content';for(const el of [...document.body.children])if(el.tagName!=='SCRIPT'&&el.tagName!=='STYLE')content.append(el);main.append(content);document.body.prepend(nav,main);
+const nav=document.createElement('aside');nav.className='app-shell-nav';nav.setAttribute('aria-label','Workspace sections');
+nav.innerHTML='<div class="app-shell-brand">India Equity Research</div><div class="app-shell-navlist"></div><a class="app-shell-back" href="../">← Screener selection</a>';
+const side=nav.querySelector('.app-shell-navlist');
+function link(item){const a=document.createElement('a');a.href='#'+item.id;a.textContent=item.label;a.title=item.label;a.addEventListener('click',()=>{const target=document.getElementById(item.id);if(target)target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});});return a;}
+for(const item of items)side.append(link(item));
 const mobile=document.createElement('nav');mobile.className='app-shell-mobile';mobile.setAttribute('aria-label','Quick section navigation');
-function link(item){const a=document.createElement('a');a.href='#'+item.id;a.textContent=item.label;a.title=item.label;a.addEventListener('click',()=>document.getElementById(item.id)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}));return a;}
-for(const item of items)side.append(link(item));for(const item of quick)mobile.append(link(item));
-const remaining=items.filter(x=>!used.has(x.id));if(remaining.length){const more=document.createElement('details');more.className='app-shell-more';const summary=document.createElement('summary');summary.textContent='More';more.append(summary);const panel=document.createElement('div');panel.className='app-shell-more-panel';for(const item of remaining){const a=link(item);a.addEventListener('click',()=>more.open=false);panel.append(a);}more.append(panel);mobile.append(more);}document.body.append(mobile);
-const links=[...nav.querySelectorAll('a[href^="#"]'),...mobile.querySelectorAll('a[href^="#"]')];if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting)for(const a of links){if(a.hash==='#'+entry.target.id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');}},{rootMargin:'-15% 0px -72% 0px'});for(const item of items){const el=document.getElementById(item.id);if(el)observer.observe(el);}}
+for(const item of quick)mobile.append(link(item));
+const remaining=items.filter(x=>!used.has(x.id));
+if(remaining.length){const more=document.createElement('details');more.className='app-shell-more';const summary=document.createElement('summary');summary.textContent='More';more.append(summary);const panel=document.createElement('div');panel.className='app-shell-more-panel';for(const item of remaining){const a=link(item);a.addEventListener('click',()=>more.open=false);panel.append(a);}more.append(panel);mobile.append(more);}
+document.body.insertBefore(nav,document.body.firstChild);document.body.append(mobile);
+const links=[...nav.querySelectorAll('a[href^="#"]'),...mobile.querySelectorAll('a[href^="#"]')];
+if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting)for(const a of links){if(a.hash==='#'+entry.target.id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');}},{rootMargin:'-15% 0px -72% 0px'});for(const item of items){const el=document.getElementById(item.id);if(el)observer.observe(el);}}
 })();
