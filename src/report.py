@@ -297,8 +297,20 @@ tbody tr{cursor:pointer}tbody tr:hover,tbody tr.selected{background:var(--soft)}
 .chart-plot{width:100%;height:420px}.chart-volume{height:105px}.chart-indicator{height:175px}
 .chart-foot{color:#78889d;font-size:10px;line-height:1.5;margin-top:9px}.chart-footer-link{color:#9fc6e8}
 .alert-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.alert-row select{border:1px solid var(--line);border-radius:7px;padding:7px;background:#fff;color:var(--ink)}.alert-list{display:grid;gap:6px}.alert-entry{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #edf0f2;font-size:12px}
-@media(max-width:800px){.action-grid{grid-template-columns:1fr}.priority-list{grid-template-columns:1fr}.chart-plot{height:330px}}
-\n@media(max-width:800px){.wrap{padding:14px}.cards{grid-template-columns:repeat(2,1fr)}.detailgrid{grid-template-columns:repeat(2,1fr)}.meta{text-align:left}}
+@media(max-width:800px){
+.action-grid{grid-template-columns:1fr}.wrap{padding:14px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.detailgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.meta{text-align:left}.priority-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+.toolbar{gap:7px;padding:10px}.toolbar input{min-width:0;flex:1 1 100%}.toolbar select{min-width:0;flex:1 1 180px}.toolbar .btn{flex:1 1 auto}
+.section-head{flex-wrap:wrap}.pager{flex-wrap:wrap;justify-content:flex-start}.tablewrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.sector-table{min-width:620px}.chart-plot{height:320px}.chart-controls{gap:5px}.chart-label{margin-left:2px}.alert-row{align-items:stretch}
+}
+@media(max-width:480px){
+.wrap{padding:10px}h1{font-size:28px}.cards{gap:7px}.card{padding:11px}.value{font-size:22px}.priority-list{grid-template-columns:1fr}
+.detailgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar select,.toolbar .btn{flex:1 1 100%;width:100%}
+.chart-panel{padding:10px;margin:10px 0}.chart-plot{height:270px}.chart-volume{height:85px}.chart-indicator{height:145px}
+.chart-controls{align-items:stretch}.chart-btn{min-height:38px;padding:8px}.chart-select{max-width:100%;min-height:38px}.chart-top{align-items:flex-start}.section-head{padding:12px}
+}
+@media(hover:none){.priority-item,.btn,.chart-btn{min-height:40px}}
 @media print{body{background:#fff}.toolbar{display:none}.wrap{padding:0}}
 </style></head><body><div class="wrap">
 <header class="top"><div><div class="kicker">Murphy · Elder · Pring · Daily market screen</div><h1>India Technical Screener</h1><p class="sub">NSE equities with Yahoo Finance market cap ≥ ₹5,000 crore.</p></div>
