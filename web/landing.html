@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f7f8"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./app-icon.svg" type="image/svg+xml"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="India Screener"><meta name="description" content="Independent technical and fundamental research workspaces for Indian equities."><title>India Equity Screener | Research workspaces</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f7f8"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./app-icon.svg" type="image/svg+xml"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="India Screener"><meta name="mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="./app-icon.svg"><meta name="description" content="Independent technical and fundamental research workspaces for Indian equities."><title>India Equity Screener | Research workspaces</title>
 <style>
 :root{color-scheme:light;--bg:#f5f7f8;--paper:#fff;--ink:#1c2932;--muted:#65737e;--line:#e1e7eb;--blue:#285f78;--soft:#edf4f7}*{box-sizing:border-box}
 html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -16,11 +16,36 @@ h3{font-size:clamp(22px,2.5vw,27px);letter-spacing:-.035em;margin:24px 0 7px}.de
 @media(max-width:420px){.status{font-size:10px}.top{align-items:flex-start}.card{padding:17px}.card-top{align-items:flex-start}.tag{white-space:nowrap}h1{font-size:32px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 </style></head><body><main>
-<header class="top"><div class="brand">India Equity Research</div><div class="status">Independent research workspaces</div></header>
+<header class="top"><div class="brand">India Equity Research</div><div style="display:flex;align-items:center;gap:8px"><div class="status">Independent research workspaces</div><button id="installApp" type="button" hidden style="border:1px solid #285f78;border-radius:20px;background:#285f78;color:#fff;padding:7px 12px;font:650 11px system-ui;cursor:pointer">Install app</button></div></header>
 <section class="intro"><div><div class="kicker">NSE equities · Daily market research</div><h1>India Equity Screener</h1><p class="lead">Choose a research workspace to explore the market through price action or business fundamentals. Each screener keeps its own methodology, scoring and saved research.</p></div><div class="intro-note">Technical analysis<br>Fundamental analysis</div></section>
 <div class="section-label"><h2>Select a screener</h2><span>Choose the lens that fits your research question</span></div>
 <section class="options" aria-label="Choose a screener">
 <a class="card" href="./technical/"><div class="card-top"><span class="num">01 / PRICE &amp; VOLUME</span><span class="tag">Technical analysis</span></div><h3>Technical Screener</h3><p class="desc">Identify trend, momentum, relative strength, volume participation and price-structure setups across Indian equities.</p><div class="features"><span>Trend &amp; momentum</span><span>Relative strength</span><span>Breakouts &amp; pullbacks</span></div><div class="card-bottom"><span class="go">Open technical screener</span><span class="arrow" aria-hidden="true">↗</span></div></a>
 <a class="card" href="./fundamental/"><div class="card-top"><span class="num">02 / BUSINESS &amp; VALUE</span><span class="tag">Fundamental analysis</span></div><h3>Fundamental Screener</h3><p class="desc">Assess business quality, growth, valuation, financial strength, competitive moat and accounting risks.</p><div class="features"><span>Quality &amp; growth</span><span>Valuation</span><span>Moat &amp; forensic checks</span></div><div class="card-bottom"><span class="go">Open fundamental screener</span><span class="arrow" aria-hidden="true">↗</span></div></a>
 </section><footer class="footer"><span>Separate engines · separate scores · separate data</span><span>Research tools only · not investment advice</span></footer>
-</main><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(e=>console.warn("PWA registration failed",e)));}</script></body></html>
+</main><script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js", {scope:"./"})
+      .catch(error => console.warn("PWA service worker registration failed:", error));
+  });
+}
+let deferredInstallPrompt = null;
+const installButton = document.getElementById("installApp");
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  installButton.hidden = false;
+});
+installButton.addEventListener("click", async () => {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  installButton.hidden = true;
+});
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  installButton.hidden = true;
+});
+</script></body></html>
