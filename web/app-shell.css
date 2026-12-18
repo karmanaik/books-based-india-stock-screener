@@ -22,3 +22,28 @@ html{scroll-behavior:smooth;scroll-padding-top:78px;background:var(--app-bg)}bod
 @media(max-width:899px){.app-shell-content{padding:14px 14px calc(92px + env(safe-area-inset-bottom))}}
 @media(max-width:520px){.app-shell-content{padding:10px 10px calc(88px + env(safe-area-inset-bottom))}.app-shell-content .top{padding:15px;border-radius:13px}.app-shell-content .cards>.card{min-width:0}.app-shell-content .action-panel{padding:12px}.app-shell-content .section{border-radius:11px}}
 @media(prefers-reduced-motion:reduce){.app-shell-content .cards>.card{transition:none}.app-shell-content .cards>.card:hover{transform:none}}
+
+/* Dense-data workspace refinements */
+.app-shell-content{overflow-wrap:anywhere}
+.app-shell-content .tablewrap,.app-shell-content .table-wrap,.app-shell-content .table-container,.app-shell-content .table-responsive,.app-shell-content .table-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.app-shell-content table{border-collapse:separate;border-spacing:0}
+.app-shell-content table th{position:sticky;top:0;z-index:1;background:#f5f8fa}
+.app-shell-content table td,.app-shell-content table th{white-space:nowrap}
+.app-shell-content .chart,.app-shell-content .chart-panel,.app-shell-content .chart-section,.app-shell-content [id*="chart"]{min-width:0;max-width:100%}
+.app-shell-content canvas,.app-shell-content svg{max-width:100%}
+.app-shell-content button,.app-shell-content a,.app-shell-content input,.app-shell-content select{touch-action:manipulation}
+.app-shell-content :target{scroll-margin-top:84px}
+@media(max-width:899px){
+ .app-shell-content table{font-size:12px}
+ .app-shell-content table td,.app-shell-content table th{padding:9px 10px}
+ .app-shell-content .section-head{position:relative;gap:8px}
+ .app-shell-content .toolbar,.app-shell-content .filters{display:flex;flex-wrap:wrap;align-items:center}
+}
+@media(max-width:520px){
+ .app-shell-content .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .app-shell-content .cards>.card{padding:12px}
+ .app-shell-content .section-head{align-items:flex-start}
+ .app-shell-content .pager{flex-wrap:wrap}
+ .app-shell-content .tablewrap table,.app-shell-content .table-wrap table,.app-shell-content .table-container table,.app-shell-content .table-responsive table,.app-shell-content .table-scroll table{min-width:620px}
+}
+@media(prefers-reduced-motion:reduce){.app-shell-content *{scroll-behavior:auto!important}}
