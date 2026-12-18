@@ -75,6 +75,7 @@ jobs:
                   self.stack = []
                   self.heading_context = []
                   self.control_contexts = []
+                  self.control_text = []
 
               def handle_starttag(self, tag, attrs):
                   attrs = dict(attrs)
@@ -93,7 +94,7 @@ jobs:
                   if tag in {"input", "select", "button", "textarea"}:
                       self.controls += 1
                       context = " > ".join(f"{t}#{a.get('id','')}." + ".".join(a.get('class','').split()) for t, a in self.stack[-4:])
-                      self.control_contexts.append((tag, attrs.get("id", ""), attrs.get("type", ""), attrs.get("placeholder", ""), attrs.get("aria-label", ""), attrs.get("class", ""), context))
+                      self.control_contexts.append((tag, attrs.get("id", ""), attrs.get("type", ""), attrs.get("placeholder", ""), attrs.get("aria-label", ""), attrs.get("class", ""), context, attrs.get("data-view", ""), attrs.get("onclick", "")))
                   if tag == "script":
                       self.scripts += 1
 
