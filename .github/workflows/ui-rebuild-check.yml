@@ -53,6 +53,58 @@ jobs:
         run: |
           cat fundamental/payload/index.html.xz.b64.part-* | base64 -d | xz -t
           cat fundamental/payload/METHODOLOGY.md.xz.b64.part-* | base64 -d | xz -t
+          python - <<'PY'
+          import base64
+          import lzma
+          import re
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class DashboardAudit(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.title_depth = 0
+                  self.title = []
+                  self.headings = 0
+                  self.body = False
+                  self.controls = 0
+                  self.scripts = 0
+
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if tag == "title":
+                      self.title_depth += 1
+                  elif tag in {"h1", "h2"}:
+                      self.headings += 1
+                  elif tag == "body":
+                      self.body = True
+                  elif tag in {"input", "select", "button", "textarea"}:
+                      self.controls += 1
+                  elif tag == "script":
+                      self.scripts += 1
+
+              def handle_endtag(self, tag):
+                  if tag == "title" and self.title_depth:
+                      self.title_depth -= 1
+
+              def handle_data(self, data):
+                  if self.title_depth:
+                      self.title.append(data)
+
+          parts = sorted(Path("fundamental/payload").glob("index.html.xz.b64.part-*"))
+          encoded = "".join(p.read_text(encoding="ascii").strip() for p in parts)
+          html = lzma.decompress(base64.b64decode(encoded, validate=True)).decode("utf-8")
+          audit = DashboardAudit()
+          audit.feed(html)
+          title = " ".join(" ".join(audit.title).split())
+          if not title or not audit.body or audit.headings < 2:
+              raise SystemExit("Fundamental dashboard is missing its document title, body, or section headings")
+          if audit.controls < 3 or audit.scripts < 1:
+              raise SystemExit("Fundamental dashboard appears to be missing core interactive controls or scripts")
+          if re.search(r"__DATA__|TODO|FIXME", html, re.I):
+              raise SystemExit("Fundamental dashboard contains an unresolved build placeholder")
+          print(f"Fundamental dashboard structure passed: {title}; {audit.headings} headings, {audit.controls} controls, {audit.scripts} scripts.")
+          PY
 
       - name: Validate shell integration and feature anchors
         run: |
