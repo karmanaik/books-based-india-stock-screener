@@ -39,7 +39,6 @@ jobs:
 
       - name: Validate JavaScript syntax
         run: |
-          node --check web/app-shell.js
           node --check web/chart-app.js
           node --check web/service-worker.js
 
@@ -136,45 +135,21 @@ jobs:
               print("CONTROL_CONTEXT: " + " :: ".join(control))
           PY
 
-      - name: Validate shell integration and feature anchors
+      - name: Validate rebuilt workspace navigation and styles
         run: |
           python - <<'PY'
           from pathlib import Path
-          import re
-          shell = Path("web/app-shell.js").read_text()
-          css = Path("web/app-shell.css").read_text()
           workflow = Path(".github/workflows/daily-screen.yml").read_text()
-          required = ["Overview", "Stocks", "Filters", "Charts", "More", "app-shell-back", "app-shell-mobile-home", "event.key==='Escape'"]
-          missing = [item for item in required if item not in shell]
+          css = Path("web/fundamental-ui.css").read_text()
+          required_css = [".nav-btn", "#view-dashboard", "#view-screener", "#view-sectors", "#view-watchlist", ":focus-visible", "prefers-reduced-motion"]
+          missing = [item for item in required_css if item not in css]
           if missing:
-              raise SystemExit(f"Missing navigation capabilities: {missing}")
-          for selector in [".app-shell-mobile", ".app-shell-more-panel", ".app-shell-nav"]:
-              if selector not in css:
-                  raise SystemExit(f"Missing responsive navigation style: {selector}")
-          for asset in ["web/app-shell.css", "web/app-shell.js"]:
-              if asset not in workflow:
-                  raise SystemExit(f"Pages build does not copy {asset}")
-          if r"replace(/\s+/g" not in shell:
-              raise SystemExit("Section labels must normalize whitespace with the correct regex")
-          if "document.addEventListener('click'" not in shell:
-              raise SystemExit("Mobile More menu must close after outside taps")
-          if "['Overview',['.top','#view-dashboard']]" not in shell or "['Stocks',['.section h2','#view-dashboard h2']]" not in shell or "['Filters',['.toolbar','.filters','#view-screener']]" not in shell or "['Charts',['.chart-panel','.chart-section']]" not in shell:
-              raise SystemExit("Mobile quick links must target the primary workspace sections on both dashboards")
-          if ".modal-bg,[role=dialog],.modal" not in shell or "target.closest('[id^=\"view-\"].hidden,[id^=\"view-\"][hidden]')" not in shell:
-              raise SystemExit("Navigation must omit modal-only headings and activate hidden workspace sections")
-          if "document.getElementById('view-'+view)" not in shell or "const visibleTarget=document.getElementById(item.id)" not in shell:
-              raise SystemExit("Hidden-tab navigation must scroll to the visible section after tab activation")
-          if "target.classList.contains('hidden')" not in shell or "button.getAttribute('data-view')===view" not in shell or "visibleTarget?.querySelector('#searchInput')" not in shell or "searchInput.focus({preventScroll:true})" not in shell:
-              raise SystemExit("Hidden fundamental screener tab must activate its native tab and focus the search control")
-          if "content.classList.add('app-shell-content')" not in shell or ".app-shell-content .top" not in css or "env(safe-area-inset-bottom)" not in css:
-              raise SystemExit("Dashboard content must receive the responsive visual system and safe-area spacing")
-          if "high-conviction|hot picks" not in shell:
-              raise SystemExit("Fundamental hot-pick sections must be recognized as stock navigation targets")
-          if "assets/app-shell.css" not in workflow or "assets/app-shell.js" not in workflow:
-              raise SystemExit("Both dashboards must load the shared shell from their local assets directory")
-          if "css_link = '<link rel=\"stylesheet\" href=\"../technical/assets/app-shell.css\">'" in workflow:
-              raise SystemExit("Dashboard stylesheet path must remain local to each workspace")
-          if "canvas{max-width:100%}" not in workflow or "canvas,video{max-width:100%;height:auto}" in workflow:
-              raise SystemExit("Responsive rules must not force chart canvas height:auto")
-          print("Responsive shell integration checks passed.")
+              raise SystemExit(f"Missing fundamental UI styles: {missing}")
+          if "web/fundamental-ui.css" not in workflow or "assets/fundamental-ui.css" not in workflow:
+              raise SystemExit("Fundamental workspace stylesheet is not included in the Pages build")
+          if "app-shell.css" in workflow or "app-shell.js" in workflow:
+              raise SystemExit("Legacy sidebar/mobile shell must not be injected into either workspace")
+          if "assets/app-shell.css" in workflow or "assets/app-shell.js" in workflow:
+              raise SystemExit("Legacy shell assets are still referenced by the Pages build")
+          print("Native workspace navigation and presentation checks passed.")
           PY
