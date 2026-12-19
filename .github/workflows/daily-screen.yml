@@ -138,7 +138,7 @@ jobs:
 
           cat fundamental/payload/index.html.xz.b64.part-* | base64 -d | xz -dc > site/fundamental/index.html
           mkdir -p site/fundamental/assets
-          cp web/app-shell.css web/app-shell.js site/fundamental/assets/
+          cp web/fundamental-ui.css site/fundamental/assets/
           cat fundamental/payload/METHODOLOGY.md.xz.b64.part-* | base64 -d | xz -dc > site/fundamental/METHODOLOGY.md
           # Make both independently maintained dashboards responsive and navigable.
           python - <<'PY'
@@ -217,15 +217,10 @@ jobs:
               if count != 1:
                   raise SystemExit(f"Could not add responsive rules to {page}")
               if page.parent.name == "fundamental":
-                  # Keep the fundamental workspace's existing navigation until Phase 2.
-                  css_link = '<link rel="stylesheet" href="assets/app-shell.css">'
+                  css_link = '<link rel="stylesheet" href="assets/fundamental-ui.css">'
                   html, count = re.subn(r"</head>", css_link + "</head>", html, count=1, flags=re.I)
                   if count != 1:
-                      raise SystemExit(f"Could not attach fundamental navigation styles to {page}")
-                  script = '<script src="assets/app-shell.js" defer></script>'
-                  html, count = re.subn(r"</body>", script + "</body>", html, count=1, flags=re.I)
-                  if count != 1:
-                      raise SystemExit(f"Could not attach fundamental navigation to {page}")
+                      raise SystemExit(f"Could not attach fundamental workspace styles to {page}")
               page.write_text(html, encoding="utf-8")
           PY
           if [ -d docs/fundamental/data ]; then cp -R docs/fundamental/data/. site/fundamental/data/; fi
