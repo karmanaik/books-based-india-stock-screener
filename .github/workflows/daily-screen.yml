@@ -120,7 +120,6 @@ jobs:
           cp outputs/latest.json outputs/latest_ranked.csv outputs/latest_candidates.csv outputs/universe_audit.csv outputs/latest_run_metadata.json outputs/chart_manifest.json site/technical/
           cp -R outputs/chart_data/. site/technical/chart_data/
           cp web/chart-app.js site/technical/assets/chart-app.js
-          cp web/app-shell.css web/app-shell.js site/technical/assets/
           cp node_modules/lightweight-charts/dist/lightweight-charts.standalone.production.js site/technical/assets/
           cp node_modules/lightweight-charts/LICENSE site/technical/assets/LIGHTWEIGHT_CHARTS_LICENSE.txt
           if [ -f node_modules/lightweight-charts/NOTICE ]; then cp node_modules/lightweight-charts/NOTICE site/technical/assets/LIGHTWEIGHT_CHARTS_NOTICE.txt; fi
