@@ -217,17 +217,16 @@ jobs:
               html, count = re.subn(r"</head>", "<style>" + responsive + nav_css + visual_system + "</style></head>", html, count=1, flags=re.I)
               if count != 1:
                   raise SystemExit(f"Could not add responsive rules to {page}")
-              # Remove earlier fixed/inline back buttons; the rebuilt shell owns navigation.
-              html = re.sub(r'<a[^>]+href="../"[^>]*>.*?Screener selection.*?</a>', "", html, count=1, flags=re.I | re.S)
-              # Both workspaces load the shell from their own assets directory.
-              css_link = '<link rel="stylesheet" href="assets/app-shell.css">'
-              html, count = re.subn(r"</head>", css_link + "</head>", html, count=1, flags=re.I)
-              if count != 1:
-                  raise SystemExit(f"Could not attach rebuilt navigation styles to {page}")
-              script = '<script src="assets/app-shell.js" defer></script>'
-              html, count = re.subn(r"</body>", script + "</body>", html, count=1, flags=re.I)
-              if count != 1:
-                  raise SystemExit(f"Could not attach rebuilt navigation to {page}")
+              if page.parent.name == "fundamental":
+                  # Keep the fundamental workspace's existing navigation until Phase 2.
+                  css_link = '<link rel="stylesheet" href="assets/app-shell.css">'
+                  html, count = re.subn(r"</head>", css_link + "</head>", html, count=1, flags=re.I)
+                  if count != 1:
+                      raise SystemExit(f"Could not attach fundamental navigation styles to {page}")
+                  script = '<script src="assets/app-shell.js" defer></script>'
+                  html, count = re.subn(r"</body>", script + "</body>", html, count=1, flags=re.I)
+                  if count != 1:
+                      raise SystemExit(f"Could not attach fundamental navigation to {page}")
               page.write_text(html, encoding="utf-8")
           PY
           if [ -d docs/fundamental/data ]; then cp -R docs/fundamental/data/. site/fundamental/data/; fi
